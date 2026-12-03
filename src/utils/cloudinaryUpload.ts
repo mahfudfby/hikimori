@@ -4,10 +4,12 @@
 import { CLOUDINARY_CONFIG } from '../config/services';
 import { getAuthInstance } from '../config/firebase';
 import { asErr } from './errors';
+import { optimizeImageToWebp } from './imageOptimize';
 
 export const uploadToCloudinary = async (file: File): Promise<string> => {
+  const optimizedFile = await optimizeImageToWebp(file);
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append('file', optimizedFile);
 
   let signed = false;
   try {
