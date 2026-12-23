@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
+import { HeroShapes } from './AmbientParallax';
 
 /* ───────── Ikon (inline SVG, stroke = currentColor) ───────── */
 const P: Record<string, React.ReactNode> = {
@@ -147,6 +148,7 @@ export const cldSet = (url: string, widths: number[]) =>
 /* ───────── Header halaman detail ───────── */
 export const PageHero: React.FC<{ crumb: string; title: React.ReactNode; lead?: React.ReactNode; aside?: React.ReactNode }> = ({ crumb, title, lead, aside }) => (
   <header className="page-hero parallax-hero">
+    <HeroShapes />
     <div>
       <nav className="crumb" aria-label="breadcrumb"><Link to="/">Home</Link><span>/</span><span>{crumb}</span></nav>
       <h1 className="h-page">{title}</h1>
