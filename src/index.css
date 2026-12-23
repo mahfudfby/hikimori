@@ -1594,3 +1594,91 @@ html.cms-page-open, html.cms-page-open body { overflow: hidden; }
 }
 
 
+
+/* ═════════ Aksen warna, shape & umpan balik (Material minimalis) ═════════
+   Tiga aksen dari palet intro: emas, teal, violet. Tiap kartu memakai satu lewat --accent. */
+:root { --a1: #D9A92E; --a2: #2FA8B8; --a3: #8B7AE0; --accent: var(--a1); }
+:root[data-theme='dark'] { --a1: #F5CD53; --a2: #6FD6E4; --a3: #B3A5F5; }
+.a1 { color: var(--a1); } .a2 { color: var(--a2); } .a3 { color: var(--a3); }
+.bento > :nth-child(3n+2), .grid-2 > :nth-child(3n+2), .grid-3 > :nth-child(3n+2), .grid-4 > :nth-child(3n+2), .stack > .card:nth-child(3n+2), .tl-item:nth-child(3n+2) { --accent: var(--a2); }
+.bento > :nth-child(3n), .grid-2 > :nth-child(3n), .grid-3 > :nth-child(3n), .grid-4 > :nth-child(3n), .stack > .card:nth-child(3n), .tl-item:nth-child(3n) { --accent: var(--a3); }
+
+/* Glow sudut + dua busur tipis: gradien statis di latar kartu (tanpa blur, aman untuk HP) */
+.card:not(.photo-card), html.lite .card:not(.photo-card) {
+  background-image:
+    radial-gradient(circle at 100% 0, transparent 57px, color-mix(in srgb, var(--accent) 28%, transparent) 58px 59px, transparent 60px 77px, color-mix(in srgb, var(--accent) 13%, transparent) 78px 79px, transparent 80px),
+    radial-gradient(260px circle at 100% 0, color-mix(in srgb, var(--accent) 17%, transparent), transparent 100%);
+  background-repeat: no-repeat;
+}
+
+/* Ornamen latar */
+.orn { position: absolute; display: block; pointer-events: none; }
+.ambient-parallax .orn { opacity: .3; will-change: transform; }
+:root[data-theme='dark'] .ambient-parallax .orn { opacity: .2; }
+.orn-1 { width: 130px; right: -34px; top: 46%; transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.10), 0) rotate(calc(var(--scroll-progress, 0) * 90deg)); }
+.orn-2 { width: 84px; left: -24px; top: 24%; transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.05), 0); }
+.orn-3 { width: 74px; left: 1.2%; top: 74%; transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.14), 0); }
+.orn-4 { width: 56px; right: 1.4%; top: 18%; transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.07), 0) rotate(calc(18deg + var(--scroll-progress, 0) * 120deg)); }
+.orn-5 { width: 96px; right: 2%; top: 86%; transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.12), 0); }
+.orn-6 { width: 30px; left: 3%; top: 52%; transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.18), 0) rotate(calc(var(--scroll-progress, 0) * 180deg)); }
+
+/* Gugus shape di belakang judul halaman */
+.page-hero, .dash-top { position: relative; isolation: isolate; }
+.hero-shapes { position: absolute; z-index: -1; right: clamp(0px, 26vw, 400px); top: 50%; width: 210px; height: 130px; margin-top: -65px; pointer-events: none; opacity: .5; }
+:root[data-theme='dark'] .hero-shapes { opacity: .32; }
+.hs-1 { width: 84px; left: 0; top: 34px; transform: rotate(-18deg); }
+.hs-2 { width: 74px; left: 66px; top: 0; animation: ornSpin 60s linear infinite; }
+.hs-3 { width: 52px; left: 128px; top: 60px; animation: ornFloat 7s ease-in-out infinite alternate; }
+.hs-4 { width: 44px; left: 164px; top: 6px; }
+@keyframes ornSpin { to { transform: rotate(360deg); } }
+@keyframes ornFloat { from { transform: translateY(-5px); } to { transform: translateY(7px); } }
+html.lite .hero-shapes .orn { animation: none; }
+/* Layar sempit: diperkecil ke ruang kosong (baris remah roti / kanan "Komposisi") supaya tidak di belakang teks */
+@media (max-width: 860px) {
+  .hero-shapes { right: 0; top: -6px; margin-top: 0; transform: scale(.32); transform-origin: 100% 0; }
+  .dash-top .hero-shapes { top: 86px; transform: scale(.46); }
+}
+
+/* Scroll reveal kartu statis (useScrollReveal). Memakai translate/scale agar tidak bentrok dengan transform tilt & parallax */
+[data-sr='wait'], html.lite .bento > [data-sr='wait']:not(.stage-ph), html.lite .timeline > [data-sr='wait']:not(.stage-ph), html.lite .grid-3 > [data-sr='wait']:not(.stage-ph) { opacity: 0; animation: none; }
+[data-sr='in'], html.lite .bento > [data-sr='in']:not(.stage-ph), html.lite .timeline > [data-sr='in']:not(.stage-ph), html.lite .grid-3 > [data-sr='in']:not(.stage-ph) { animation: srIn .9s var(--ease-slow) var(--sr-delay, 0ms) backwards; }
+@keyframes srIn { from { opacity: 0; translate: 0 28px; scale: .975; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@media print { [data-sr] { opacity: 1 !important; animation: none !important; } }
+
+/* Ripple */
+.pill, .icon-btn, .seg button, .nav-sheet a, .rib-btn { position: relative; }
+.bar .tip { position: absolute; }
+.ripple { position: absolute; inset: 0; z-index: 4; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.ripple b { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; animation: ripple .6s var(--ease-out); }
+.card > .ripple b { background: var(--accent); }
+@keyframes ripple { from { transform: scale(0); opacity: .24; } to { transform: scale(1); opacity: 0; } }
+
+/* Hover: tepi & bayangan mengikuti aksen kartu; kilau kursor ikut berwarna */
+@media (hover: hover) {
+  .card.tilt, .card.hoverable:hover, .card.no-tilt:not(.flip-face):hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: var(--shadow-lg), 0 14px 46px -12px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  :root[data-theme='dark'] .card.tilt, :root[data-theme='dark'] .card.hoverable:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .card.tilt::before { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%); mix-blend-mode: normal; }
+  .pill:not(.dark):not(.yellow):hover { border-color: var(--a1); background-color: color-mix(in srgb, var(--a1) 14%, transparent); }
+  .pill.white:hover { background-color: color-mix(in srgb, var(--a1) 18%, var(--surface-solid)); }
+  .pill.dark:hover, .pill.yellow:hover { box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--a1) 70%, transparent); }
+  .icon-btn:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent); }
+  .nav-links a:not(.active):hover, .seg button:not(.on):hover { background: color-mix(in srgb, var(--a1) 18%, transparent); }
+  .chip:not(.yellow) { transition: border-color .25s, translate .25s var(--ease-out); }
+  .chip:not(.yellow):hover { border-color: var(--accent); translate: 0 -2px; }
+  .logo-box { transition: scale .4s var(--ease-out), border-color .25s; }
+  .card:hover > .row > .logo-box, .logo-box:hover { scale: 1.06; border-color: var(--accent); }
+  .task .t { transition: translate .3s var(--ease-out); }
+  .task:hover .t { translate: 4px 0; }
+  .footer .wrap a:not(.icon-btn) { background: linear-gradient(var(--a1), var(--a1)) 0 100% / 0 1.5px no-repeat; transition: background-size .3s var(--ease-out), color .2s; }
+  .footer .wrap a:not(.icon-btn):hover { background-size: 100% 1.5px; }
+}
+/* Fokus keyboard mendapat aksen yang sama dengan hover */
+.card.hoverable:focus-visible { border-color: var(--accent); border-radius: var(--r-xl); }
+
+/* Garis progres & timeline memakai ketiga aksen */
+.scroll-progress-line { background: linear-gradient(90deg, var(--a1), var(--a2), var(--a3)); box-shadow: 0 0 12px color-mix(in srgb, var(--a2) 60%, transparent); }
+.tl-item:not(.on)::before { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+:root[data-theme='dark'] .tl-item:not(.on)::before { border-color: var(--accent); }

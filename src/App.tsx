@@ -8,6 +8,7 @@ import { ContentProvider } from './content/ContentContext';
 import { Navbar, Footer, Floaters } from './components/Layout';
 import { useCursorFx } from './components/ui';
 import { useScrollFx } from './hooks/useScrollFx';
+import { useRipple, useScrollReveal } from './hooks/useAccentFx';
 import AmbientParallax from './components/AmbientParallax';
 import ShareSheet from './components/ShareSheet';
 import Home from './pages/Home';
@@ -77,6 +78,8 @@ const Shell: React.FC = () => {
   const isAdmin = pathname.startsWith('/admin');
   useCursorFx(!isAdmin);
   useScrollFx(!isAdmin);
+  useScrollReveal(!isAdmin);
+  useRipple(!isAdmin);
   useEffect(() => { if (!window.location.hash) window.scrollTo(0, 0); setHeadMeta(pathname); }, [pathname]);
   return (
     <>

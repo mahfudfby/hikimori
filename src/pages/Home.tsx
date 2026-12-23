@@ -10,6 +10,7 @@ import {
 } from '../content/derive';
 import type { Experience, Certificate, Reference } from '../content/types';
 import { CvDownloadButton } from '../cv/CvButton';
+import { HeroShapes } from '../components/AmbientParallax';
 import FolioCover from '../components/FolioCover';
 import { downloadUrl } from '../utils/saveFile';
 import { mailLink } from '../utils/mailLink';
@@ -31,6 +32,7 @@ const DashTop: React.FC = () => {
   const nameDeg = deg.join(',').trim();
   return (
     <section className="dash-top parallax-hero">
+      <HeroShapes />
       <div style={{ minWidth: 0 }}>
         <h1 className="h-hero">{nameMain}{nameDeg && <span className="hero-deg">{nameDeg}</span>}</h1>
         <p className="hero-sub">{pick(content.profile.title, lang)} · {content.profile.location.split(',')[0]}</p>
