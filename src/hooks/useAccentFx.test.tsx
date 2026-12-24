@@ -58,6 +58,22 @@ describe('useAccentFx', () => {
     expect(host.querySelector<HTMLElement>('#a')!.dataset.sr).toBe('in');
   });
 
+  test('judul halaman, filter, judul bagian & isi artikel ikut reveal; shape hias tidak', async () => {
+    const Page = () => {
+      useScrollReveal(true);
+      return (
+        <div className="frame">
+          <header className="page-hero"><div className="hero-shapes" /><div className="yes" /></header>
+          <div className="seg yes" /><h2 className="yes">Bagian</h2>
+          <div className="mag-body"><p className="yes">Isi</p></div>
+        </div>
+      );
+    };
+    await render(<Page />);
+    host.querySelectorAll<HTMLElement>('.yes').forEach(el => expect(el.dataset.sr).toBe('wait'));
+    expect(host.querySelector<HTMLElement>('.hero-shapes')!.dataset.sr).toBeUndefined();
+  });
+
   test('reduced-motion: tidak ada kartu disembunyikan dan tidak ada ripple', async () => {
     motion(true);
     await render(<App />);

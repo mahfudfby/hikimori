@@ -3,12 +3,16 @@ import { useEffect } from 'react';
 
 const reduced = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Kartu yang belum memakai <Reveal>. Kartu foto dikecualikan: ia elemen LCP, tidak boleh ditunda. */
+/** Bagian halaman yang belum memakai <Reveal>. Kartu foto dikecualikan: ia elemen LCP, tidak boleh ditunda. */
 const TARGETS = [
+  '.page-hero > div:not(.hero-shapes)', '.dash-top > div:not(.hero-shapes)',
+  '.frame > h2', '.frame > .card', '.frame > .empty', '.frame.center > *', '.frame > .seg', '.split-r > div > .seg',
   '.bento > .card:not(.photo-card)', '.bento > .doc-deck',
   '.grid-2 > .card', '.grid-3 > .card', '.grid-4 > .card',
   '.split > .card', '.split-r > .card', '.split > .stack > .card', '.split-r > .stack > .card',
   '.timeline > .tl-item', '.footer > .shell',
+  '.mag-article > .crumb', '.mag-head > *', '.mag-hero', '.mag-body > *', '.mag-foot > *', '.mag-side > *',
+  '.frame [role="group"]', // panel pilihan di halaman CV
 ].map(s => `${s}:not(.reveal):not([data-sr])`).join(',');
 
 const STEP = 70; // jeda antar kartu yang masuk layar bersamaan (ms)
