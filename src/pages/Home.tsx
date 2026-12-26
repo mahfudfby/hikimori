@@ -6,7 +6,7 @@ import { useLang } from '../contexts/LanguageContext';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { Icon, CardLink, CountUp, Reveal, Staged, isLite, cld, cldSet, Logo, Modal } from '../components/ui';
 import {
-  pick, monthsOf, fmtDuration, fmtPeriod, fmtRange, careerMonths, categoryShare, CATEGORY_LABEL, ageOf, lines, waLink, RELEVANT, relevantExp,
+  pick, companyLogo, monthsOf, fmtDuration, fmtPeriod, fmtRange, careerMonths, categoryShare, CATEGORY_LABEL, ageOf, lines, waLink, RELEVANT, relevantExp,
 } from '../content/derive';
 import type { Experience, Certificate, Reference } from '../content/types';
 import { CvDownloadButton } from '../cv/CvButton';
@@ -310,11 +310,12 @@ const AchievementsCard: React.FC = () => {
   const { ref: roll, reps } = useCreditRoll(list.length);
   const item = (a: typeof list[number], dup?: boolean) => {
     const [role, company] = (a.job || '').split(/\s+·\s+/); // "Posisi · Perusahaan" → dua baris
+    const logo = companyLogo(company, content.experience);
     return (
       <div className="ach-item" key={(dup ? 'b' : 'a') + a.id}>
         <span className="ach-l">{pick(a.label, lang)}</span>
         <span className="ach-v">{a.value}</span>
-        {a.job && <span className="ach-job"><b>{role}</b>{company && <span>{company}</span>}</span>}
+        {a.job && <span className="ach-job"><b>{role}</b>{company && <span>{logo && <img className="co-logo" src={cld(logo, 64)} alt="" loading="lazy" decoding="async" />}{company}</span>}</span>}
       </div>
     );
   };
@@ -476,9 +477,6 @@ const CertsCard: React.FC = () => {
   }, [n, hold, pull, doc]);
   // logo penerbit (bila diupload) menggantikan ikon garis di ikon bulat
   const ico = (logo: string | undefined, icon: string) => logo ? <img src={cld(logo, 96)} alt="" className="ico-logo" decoding="async" /> : <Icon name={icon} size={17} />;
-  // logo SKK: upload sendiri, kalau kosong pakai logo pengalaman kerja yang menautkan surat ini / perusahaan yang sama
-  const refLogo = (r: Reference) => r.issuerLogo || content.experience.find(e => e.refId === r.id)?.logoUrl
-    || content.experience.find(e => e.logoUrl && e.company.trim().toLowerCase() === r.company.trim().toLowerCase())?.logoUrl;
   if (!slides.length) return null;
   const cur = slides[Math.min(i, slides.length - 1)];
   const curDoc = cur.kind === 'ref'
@@ -504,7 +502,7 @@ const CertsCard: React.FC = () => {
         <div className="task-list">
           {cur.kind === 'ref' ? (
             <div className="task top">
-              <span className="ico" aria-hidden="true">{ico(refLogo(cur.r), 'briefcase')}</span>
+              <span className="ico" aria-hidden="true">{ico(cur.r.issuerLogo, 'briefcase')}</span>
               <span className="grow">
                 {/* nomor surat (mengandung "/") jangan dipotong di tanda "-" */}
                 <span className="t" style={{ display: 'block' }}>{pick(cur.r.note, lang).split(/(\S*\/\S*)/).map((s, k) => k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{s}</span> : s)}</span>

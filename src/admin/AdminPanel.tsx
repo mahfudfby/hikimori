@@ -11,7 +11,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { Icon } from '../components/ui';
 import { saveFile } from '../utils/saveFile';
 import LogoMark from '../components/LogoMark';
-import { pick, monthsOf, fmtDuration, CATEGORY_LABEL } from '../content/derive';
+import { pick, monthsOf, fmtDuration, CATEGORY_LABEL, syncCompanyLogo } from '../content/derive';
 import type { SiteContent, Experience, Certificate, Skill, Service, Education, JourneyStep, Organization, Reference, Tool, ProcessStep, Achievement, Award } from '../content/types';
 import { Text, Select, Toggle, BiField, BiLines, BiPoints, BiBulletText, Tags, ImageInput, ListEditor, Grid, Section, EditPageActions, uid } from './fields';
 import PortfolioAdmin from './PortfolioAdmin';
@@ -36,7 +36,7 @@ const SECTIONS = [
 type SKey = typeof SECTIONS[number]['k'];
 
 const AdminPanel: React.FC = () => {
-  const { content, saveContent, synced } = useContent();
+  const { saved: content, saveContent, synced } = useContent();
   const { logout, user } = useAuth();
   const { mode, toggle } = useTheme();
   const nav = useNavigate();
@@ -204,7 +204,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
       case 'exp': return (
         <Section title="Pengalaman kerja" desc="Tampil di grafik Progress & slideshow Deskripsi Kerja (dashboard) dan /pengalaman. Baris diawali “•” = bullet."
           actions={<button className="pill sm" onClick={() => set('experience', [...draft.experience].sort((a, b) => (b.start || '').localeCompare(a.start || '')))}>Urutkan terbaru</button>}>
-          <ListEditor<Experience> items={draft.experience} page="Pengalaman kerja" onChange={v => set('experience', v)} addLabel="Tambah pengalaman"
+          <ListEditor<Experience> items={draft.experience} page="Pengalaman kerja" onChange={v => setDraft(d => ({ ...d, experience: syncCompanyLogo(d.experience, v) }))} addLabel="Tambah pengalaman"
             create={() => ({ id: uid('e'), position: eb(), company: '', industry: eb(), location: '', start: '', end: '', type: 'Full-time', category: 'other', logoUrl: '', tags: [], desc: eb() })}
             title={e => <>{pick(e.position, 'id')} <span className="faint">· {e.company} · {fmtDuration(monthsOf(e.start, e.end), 'id', true)}</span></>}
             render={(e, up) => (<>
@@ -220,7 +220,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
                 <Select label="Tipe" value={e.type} onChange={v => up({ type: v })} options={['Full-time', 'Part-time', 'Contract', 'Freelance', 'Internship'].map(x => ({ value: x, label: x }))} />
                 <Select label="Kategori" value={e.category} onChange={v => up({ category: v as Experience['category'] })} options={(Object.keys(CATEGORY_LABEL) as Experience['category'][]).map(k => ({ value: k, label: CATEGORY_LABEL[k].id }))} />
               </Grid>
-              <ImageInput label="Logo perusahaan" value={e.logoUrl} onChange={v => up({ logoUrl: v })} />
+              <ImageInput label="Logo perusahaan (cukup sekali, otomatis dipakai semua data perusahaan ini)" value={e.logoUrl} onChange={v => up({ logoUrl: v })} />
               <Select label="Surat Keterangan Kerja" value={e.refId || ''} onChange={v => up({ refId: v })}
                 options={[{ value: '', label: '— Tidak ada —' }, ...draft.references.map(r => ({ value: r.id, label: `${r.company} — ${pick(r.note, 'id')}` }))]} />
               <Tags label="Tag / kata kunci" value={e.tags} onChange={v => up({ tags: v })} />
@@ -356,7 +356,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
               <Grid><Text label="Nama" value={r.name} onChange={v => up({ name: v })} /><Text label="Perusahaan" value={r.company} onChange={v => up({ company: v })} /></Grid>
               <BiField label="Jabatan" value={r.role} onChange={v => up({ role: v })} />
               <BiField label="Catatan / nomor surat" value={r.note} onChange={v => up({ note: v })} />
-              <ImageInput label="Logo perusahaan penerbit surat (opsional)" value={r.issuerLogo || ''} onChange={v => up({ issuerLogo: v })} />
+              <ImageInput label="Logo perusahaan penerbit surat (kosong = ikut logo di Pengalaman)" value={r.issuerLogo || ''} onChange={v => up({ issuerLogo: v })} />
               <ImageInput label="Scan surat keterangan kerja (halaman depan)" value={r.imageUrl || ''} onChange={v => up({ imageUrl: v })} />
               <ImageInput label="Halaman belakang / lampiran (opsional)" value={r.imageUrl2 || ''} onChange={v => up({ imageUrl2: v })} />
             </>)} />

@@ -24,12 +24,8 @@ export const useIntroGone = (): boolean => {
   return gone;
 };
 
-// Perusahaan di kartu hero (urutan tampil); logo lokal dipakai selama di panel admin belum diisi
-const HERO_COMPANIES: { match: RegExp; logo?: string }[] = [
-  { match: /archimax/i, logo: '/hero/logo-archimax.webp' },
-  { match: /duta pangan/i },
-  { match: /richeese/i, logo: '/hero/logo-richeese.webp' },
-];
+// Perusahaan di kartu hero (urutan tampil)
+const HERO_COMPANIES = [/archimax/i, /duta pangan/i, /richeese/i];
 
 const FLOORS = Array.from({ length: 13 }, (_, i) => i);
 
@@ -41,9 +37,9 @@ const HeroBanner: React.FC = () => {
   const go = useIntroGone();
 
   const relevant = relevantExp(content.experience);
-  const companies = HERO_COMPANIES.flatMap(({ match, logo }) => {
+  const companies = HERO_COMPANIES.flatMap(match => {
     const jobs = sortExp(content.experience.filter(e => match.test(e.company)));
-    return jobs.length ? [{ company: jobs[0].company, jobs, logo: jobs.find(e => e.logoUrl)?.logoUrl || logo }] : [];
+    return jobs.length ? [{ company: jobs[0].company, jobs, logo: jobs[0].logoUrl }] : [];
   });
   const name = content.profile.name.split(',')[0];
   const words = pick(content.profile.title, lang).split(' ');

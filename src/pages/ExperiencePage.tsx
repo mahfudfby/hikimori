@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useContent } from '../content/ContentContext';
 import { useLang } from '../contexts/LanguageContext';
-import { Icon, PageHero, Reveal, useTitle, useHashTarget, Logo, Staged, Modal } from '../components/ui';
+import { Icon, PageHero, Reveal, useTitle, useHashTarget, Logo, Staged, Modal, cld } from '../components/ui';
 import { downloadUrl } from '../utils/saveFile';
 import { pick, monthsOf, fmtDuration, fmtPeriod, rangeSep, careerMonths, categoryShare, CATEGORY_LABEL, sortExp, lines, careerGaps, calendarSpanMonths, fmtYM } from '../content/derive';
 import type { Experience, ExpCategory, Reference } from '../content/types';
@@ -175,7 +175,7 @@ const ExperiencePage: React.FC = () => {
               <div className="task-list mt-16">
                 {[...all].sort((a, b) => monthsOf(b.start, b.end) - monthsOf(a.start, a.end)).slice(0, 4).map(e => (
                   <a key={e.id} className="task" href={`#${e.id}`}>
-                    <span className="ico"><Icon name="briefcase" /></span>
+                    <span className="ico">{e.logoUrl ? <img src={cld(e.logoUrl, 96)} alt="" className="ico-logo" loading="lazy" decoding="async" /> : <Icon name="briefcase" />}</span>
                     <span className="grow"><span className="t" style={{ display: 'block' }}>{pick(e.position, lang)}</span><span className="s">{e.company}</span></span>
                     <span className="chip yellow">{fmtDuration(monthsOf(e.start, e.end), lang, true)}</span>
                   </a>

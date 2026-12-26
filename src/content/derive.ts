@@ -91,6 +91,43 @@ export const careerGaps = (exps: Experience[]): { start: string; end: string; mo
 export const sortExp = (exps: Experience[]): Experience[] =>
   [...exps].sort((a, b) => (parseYM(b.start) ?? 0) - (parseYM(a.start) ?? 0));
 
+/* ───────── Logo perusahaan: satu logo di Pengalaman dipakai di semua tempat yang menyebut perusahaan itu ───────── */
+// Logo bawaan situs, dipakai selama logo di CMS → Pengalaman masih kosong
+const BUILTIN_LOGOS: { match: RegExp; logo: string }[] = [
+  { match: /archimax/i, logo: '/hero/logo-archimax.webp' },
+  { match: /richeese/i, logo: '/hero/logo-richeese.webp' },
+  { match: /\bgrab\b/i, logo: '/hero/logo-grab.webp' },
+];
+
+/** Kata pembeda nama perusahaan: "PT. Richeese Kuliner" = "richeese kuliner" (bentuk usaha & tanda baca diabaikan). */
+const companyWords = (s: string | undefined) =>
+  (s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w && !['pt', 'cv', 'ud', 'tbk'].includes(w));
+
+/** Logo untuk nama perusahaan: nama sama persis dulu, lalu nama yang seluruh katanya termuat di nama lain ("Archimax"). */
+export const companyLogo = (company: string | undefined, exps: Experience[]): string | undefined => {
+  const a = companyWords(company);
+  if (!a.length) return undefined;
+  const withLogo = exps.filter(e => e.logoUrl).map(e => ({ logo: e.logoUrl, b: companyWords(e.company) })).filter(x => x.b.length);
+  return (withLogo.find(x => x.b.join(' ') === a.join(' '))
+    || withLogo.find(({ b }) => a.every(w => b.includes(w)) || b.every(w => a.includes(w))))?.logo
+    || BUILTIN_LOGOS.find(x => x.match.test(company!))?.logo;
+};
+
+/** Isi logo yang masih kosong (pengalaman, surat kerja, sertifikat) dari perusahaan yang sama. Hanya untuk tampilan, tidak disimpan. */
+export const linkCompanyLogos = (c: SiteContent): SiteContent => ({
+  ...c,
+  experience: c.experience.map(e => ({ ...e, logoUrl: e.logoUrl || companyLogo(e.company, c.experience) || '' })),
+  references: c.references.map(r => ({ ...r, issuerLogo: r.issuerLogo || c.experience.find(e => e.refId === r.id)?.logoUrl || companyLogo(r.company, c.experience) })),
+  certificates: c.certificates.map(x => ({ ...x, issuerLogo: x.issuerLogo || companyLogo(x.issuer, c.experience) })),
+});
+
+/** CMS: logo yang diganti/dihapus di satu pengalaman ikut berubah di semua pengalaman pada perusahaan yang sama. */
+export const syncCompanyLogo = (prev: Experience[], next: Experience[]): Experience[] => {
+  const ch = next.find(e => prev.some(p => p.id === e.id && p.logoUrl !== e.logoUrl));
+  const key = companyWords(ch?.company).join(' ');
+  return ch && key ? next.map(e => (companyWords(e.company).join(' ') === key ? { ...e, logoUrl: ch.logoUrl } : e)) : next;
+};
+
 export const CATEGORY_LABEL: Record<Experience['category'], Bi> = {
   hr: { id: 'HR & Administrasi', en: 'HR & Administration' },
   it: { id: 'IT Support', en: 'IT Support' },

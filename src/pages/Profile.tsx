@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useContent } from '../content/ContentContext';
 import { useLang } from '../contexts/LanguageContext';
 import { Icon, PageHero, Reveal, useTitle, Bullets, cld, cldSet } from '../components/ui';
-import { pick, paragraphs, careerMonths, ageOf, waLink, fmtRange } from '../content/derive';
+import { pick, companyLogo, paragraphs, careerMonths, ageOf, waLink, fmtRange } from '../content/derive';
 import { CvDownloadButton } from '../cv/CvButton';
 import { mailLink } from '../utils/mailLink';
 
@@ -94,13 +94,13 @@ const Profile: React.FC = () => {
               <Reveal className="card">
                 <span className="eyebrow">{t('Pernah Menangani', 'Previously Handled')}</span>
                 <div className="grid-3 mt-16">
-                  {content.achievements.map(a => (
+                  {content.achievements.map(a => { const logo = companyLogo(a.job?.split(/\s+·\s+/)[1], content.experience); return (
                     <div key={a.id}>
                       <div className="num-lg">{a.value}</div>
                       <div className="small muted mt-8">{pick(a.label, lang)}</div>
-                      {a.job && <div className="xs faint mt-4">{a.job}</div>}
+                      {a.job && <div className="xs faint mt-4">{logo && <img className="co-logo" src={cld(logo, 64)} alt="" loading="lazy" decoding="async" />}{a.job}</div>}
                     </div>
-                  ))}
+                  ); })}
                 </div>
               </Reveal>
             )}
@@ -168,7 +168,7 @@ const Profile: React.FC = () => {
                 <span className="eyebrow">{t('Referensi', 'References')}</span>
                 {content.references.map(r => (
                   <div key={r.id} className="row gap-12 mt-16">
-                    <span className="icon-btn dark"><Icon name="user" /></span>
+                    {r.issuerLogo ? <img className="issuer-logo" src={cld(r.issuerLogo, 96)} alt="" loading="lazy" decoding="async" /> : <span className="icon-btn dark"><Icon name="user" /></span>}
                     <div className="grow"><div className="h-sm">{r.name}</div><div className="small muted">{pick(r.role, lang)} · {r.company}</div><div className="xs faint">{/* nomor dokumen (mengandung "/") jangan dipotong di tanda "-" */}{pick(r.note, lang).split(/(\S*\/\S*)/).map((s, i) => i % 2 ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{s}</span> : s)}</div></div>
                   </div>
                 ))}
