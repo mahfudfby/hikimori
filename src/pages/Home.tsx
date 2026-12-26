@@ -209,9 +209,8 @@ const AgeCard: React.FC = () => {
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lite = isLite();
     const p0 = 18; const tau = 9000; // mendekati 100% secara asimtotik
-    const t0 = performance.now(); let raf = 0; let to = 0;
+    const t0 = performance.now(); let to = 0;
     const tick = () => {
       const tm = performance.now();
       const p = reduce ? 72 : 100 - (100 - p0) * Math.exp(-(tm - t0) / tau);
@@ -220,11 +219,10 @@ const AgeCard: React.FC = () => {
       if (fillRef.current) fillRef.current.style.transform = `translateX(${shown - 100}%)`;
       if (pctRef.current) pctRef.current.textContent = `${shown.toFixed(1)}%`;
       if (reduce) return;
-      // HP: 4x per detik + transisi CSS (tetap mulus, jauh lebih hemat CPU) — desktop: tiap frame
-      if (lite) to = window.setTimeout(tick, 250); else raf = requestAnimationFrame(tick);
+      to = window.setTimeout(tick, 250); // 4x per detik + transisi CSS: tetap mulus, jauh lebih hemat CPU
     };
     tick();
-    return () => { cancelAnimationFrame(raf); clearTimeout(to); };
+    return () => clearTimeout(to);
   }, []);
 
   return (
@@ -238,7 +236,7 @@ const AgeCard: React.FC = () => {
       </div>
       <div className="age-track">
         <div className="age-rest" />
-        <div ref={fillRef} className="age-bar" style={{ transform: 'translateX(-82%)', transition: isLite() ? 'transform 0.25s linear' : undefined }} />
+        <div ref={fillRef} className="age-bar" style={{ transform: 'translateX(-82%)', transition: 'transform 0.25s linear' }} />
         <span className="age-label">{t('Hidup', 'Life')}</span>
       </div>
       <div className="row between mt-8 xs muted">
@@ -266,7 +264,8 @@ const useCreditRoll = (count: number) => {
     const ro = new ResizeObserver(() => { if (need() !== reps) setReps(need()); });
     ro.observe(el);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let pos = 0, last = 0, raf = 0, hold = false, resumeAt = 0;
+    let pos = 0, last = 0, timer = 0, hold = false, resumeAt = 0, seen = false;
+    const px = (v: number) => Math.round(v * devicePixelRatio);
     const half = one; // satu putaran = tinggi satu salinan daftar
     const wrap = () => { // tetap di salinan pertama: atas ↔ bawah menyambung mulus
       const h = half(); if (reduce || !h || el.scrollHeight - el.clientHeight < h) return;
@@ -276,24 +275,31 @@ const useCreditRoll = (count: number) => {
     const pause = () => { hold = true; };
     const resume = (ms = 0) => { hold = false; resumeAt = performance.now() + ms; };
     const onLeave = () => resume(); const onTouchEnd = () => resume(2500);
-    const tick = (now: number) => {
+    const tick = () => {
+      const now = performance.now();
       const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
       if (!hold && now >= resumeAt && document.visibilityState === 'visible') {
         const h = half();
         pos += (h / (count * 4.5)) * dt; // 4,5 detik per baris
         if (pos >= h) pos -= h;
-        el.scrollTop = pos;
+        if (px(pos) !== px(el.scrollTop)) el.scrollTop = pos; // di antaranya tidak ada piksel yang berubah
       }
-      raf = requestAnimationFrame(tick);
+      if (seen) timer = window.setTimeout(tick, 32); // gulirnya ±30 piksel per detik, tidak perlu tiap frame
     };
+    // Berhenti total saat kartu di luar layar
+    const io = new IntersectionObserver(([e]) => {
+      const was = seen; seen = e.isIntersecting;
+      if (seen && !was) { last = 0; tick(); }
+    });
+
     el.addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('mouseenter', pause); el.addEventListener('mouseleave', onLeave);
     el.addEventListener('focusin', pause); el.addEventListener('focusout', onLeave);
     el.addEventListener('touchstart', pause, { passive: true }); el.addEventListener('touchend', onTouchEnd, { passive: true });
-    if (!reduce) raf = requestAnimationFrame(tick);
+    if (!reduce) io.observe(el);
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
+      seen = false; clearTimeout(timer);
+      io.disconnect(); ro.disconnect();
       el.removeEventListener('scroll', onScroll);
       el.removeEventListener('mouseenter', pause); el.removeEventListener('mouseleave', onLeave);
       el.removeEventListener('focusin', pause); el.removeEventListener('focusout', onLeave);
@@ -545,9 +551,9 @@ const CertsCard: React.FC = () => {
       <Modal open={!!doc} onClose={() => setDoc(null)} label={doc ? doc.name : ''}>
         {doc && (<>
           {doc.imageUrl
-            ? <img src={doc.imageUrl} alt={`${doc.name}${doc.imageUrl2 ? ` (${t('depan', 'front')})` : ''}`} decoding="async" style={{ width: '100%', borderRadius: 16 }} />
+            ? <img src={cld(doc.imageUrl, 1600)} alt={`${doc.name}${doc.imageUrl2 ? ` (${t('depan', 'front')})` : ''}`} decoding="async" style={{ width: '100%', borderRadius: 16 }} />
             : <div className="empty">{t('Dokumen belum diunggah. Tambahkan lewat CMS.', 'Document not uploaded yet. Add it in the CMS.')}</div>}
-          {doc.imageUrl2 && <img src={doc.imageUrl2} alt={`${doc.name} (${t('belakang', 'back')})`} loading="lazy" decoding="async" style={{ width: '100%', borderRadius: 16, marginTop: 12 }} />}
+          {doc.imageUrl2 && <img src={cld(doc.imageUrl2, 1600)} alt={`${doc.name} (${t('belakang', 'back')})`} loading="lazy" decoding="async" style={{ width: '100%', borderRadius: 16, marginTop: 12 }} />}
           <h2 className="h-2 mt-16">{doc.name}</h2>
           <p className="muted">{doc.sub}</p>
           {doc.imageUrl && (

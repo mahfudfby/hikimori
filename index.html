@@ -27,8 +27,6 @@
 
     <!-- Koneksi awal ke host aset -->
     <link rel="preconnect" href="https://res.cloudinary.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <!-- logo navbar = elemen LCP (Lighthouse) -->
     <link rel="preload" as="image" href="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_56/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png" imagesrcset="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_56/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png 2x, https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_84/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png 3x" fetchpriority="high" />
@@ -40,7 +38,7 @@
     <!-- Mode lite: HP/tablet sentuh, hemat data, jaringan lambat, atau RAM kecil → efek berat dimatikan & konten dimuat bergiliran -->
     <script>try{var n=navigator,c=n.connection||{},d=document.documentElement,q=location.search;var lite=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,innerWidth)<900)||c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2);if(q.indexOf('lite=1')>-1)lite=true;if(q.indexOf('lite=0')>-1)lite=false;if(lite)d.classList.add('lite');}catch(e){}</script>
     <!-- Font Inter (47 KB) hanya untuk desktop. HP memakai font sistem (Roboto / San Francisco) → lebih cepat & tanpa teks loncat -->
-    <script>if(!document.documentElement.classList.contains('lite')){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap';document.head.appendChild(l);}</script>
+    <script>if(!document.documentElement.classList.contains('lite')){var l=document.createElement('link');l.rel='preconnect';l.href='https://fonts.gstatic.com';l.crossOrigin='';document.head.appendChild(l);l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap';document.head.appendChild(l);}</script>
 
     <!-- Catatan: jangan animasikan filter/blur pada logo — Safari iOS merendernya jadi kotak putih. -->
     <!-- ═══ Intro motion bumper (±11,1 dtk, tiap reload): goresan cahaya terpencar → menyambung jadi garis tepi logo HK & HIKIMORI yang berputar tegak → sinar menyapu dari balik logo → logo asli → kilat saber mengelilingi kotak emas dan berkilau di sudut kiri atasnya → logo memudar, nama & jabatan tampil sendirian.

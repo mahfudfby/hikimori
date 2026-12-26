@@ -198,7 +198,7 @@ export const Logo: React.FC<{ src?: string; alt: string; fallback?: string /* na
   const [failed, setFailed] = useState(false);
   return (
     <div className="logo-box">
-      {src && !failed ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} /> : <Icon name={fallback} size={24} className="logo-ico" />}
+      {src && !failed ? <img src={cld(src, 240)} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} /> : <Icon name={fallback} size={24} className="logo-ico" />}
     </div>
   );
 };

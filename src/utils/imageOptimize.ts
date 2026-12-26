@@ -1,7 +1,7 @@
 // src/utils/imageOptimize.ts
 // Kompresi & ubah ukuran gambar otomatis ke format WebP di sisi klien sebelum diupload ke Cloudinary.
-// File non-gambar, SVG, dan GIF animasi dilewati apa adanya; jika browser tidak mendukung WebP atau
-// hasil kompresi lebih besar dari file asli, file asli tetap dipakai agar kualitas tidak turun sia-sia.
+// SVG, GIF animasi, dan gambar yang tidak bisa diubah browser (HEIC; semua gambar di Safari) dikembalikan apa adanya:
+// Cloudinary yang mengubahnya jadi WebP, lihat webpUrl di cloudinaryUpload.ts.
 
 export interface OptimizeImageOptions {
   /** Sisi terpanjang maksimum dalam piksel (default: 1920). */
@@ -30,7 +30,7 @@ export const toWebpFileName = (name: string): string => {
   return `${base}.webp`;
 };
 
-const loadImage = (url: string): Promise<HTMLImageElement> =>
+export const loadImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -90,11 +90,6 @@ export const optimizeImageToWebp = async (
     ctx.drawImage(img, 0, 0, target.width, target.height);
     const blob = await canvasToWebpBlob(canvas, quality);
     if (!blob || blob.type !== 'image/webp') return file;
-
-    // Pakai hasil WebP jika lebih kecil dari aslinya, atau jika gambar memang diperkecil resolusinya
-    if (blob.size >= file.size && !resized) {
-      return file;
-    }
 
     return new File([blob], toWebpFileName(file.name), {
       type: 'image/webp',

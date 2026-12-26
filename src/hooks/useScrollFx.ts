@@ -21,7 +21,6 @@ export const useScrollFx = (enabled: boolean = true) => {
     const cleanupVars = () => {
       root.style.removeProperty('--scroll-y');
       root.style.removeProperty('--scroll-progress');
-      root.style.removeProperty('--hero-scroll-ratio');
       root.style.removeProperty('--hero-blur');
       root.style.removeProperty('--hero-fade');
       root.style.removeProperty('--nav-elevated');
@@ -51,7 +50,6 @@ export const useScrollFx = (enabled: boolean = true) => {
 
       root.style.setProperty('--scroll-y', `${scrollY.toFixed(1)}px`);
       root.style.setProperty('--scroll-progress', progress.toFixed(4));
-      root.style.setProperty('--hero-scroll-ratio', heroRatio.toFixed(3));
       root.style.setProperty('--hero-blur', `${heroBlur.toFixed(2)}px`);
       root.style.setProperty('--hero-fade', heroFade.toFixed(2));
       root.style.setProperty('--nav-elevated', isElevated ? '1' : '0');

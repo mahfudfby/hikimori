@@ -7,7 +7,7 @@ const ADMIN_EMAILS = ['admin@hikimori.app', 'mahfudfby@gmail.com', 'mahfudfebry@
 const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyA2_CNohjlSmQN2phrYzVW47ghFWsqo8I8';
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || 'dl4pyan8v';
 const FOLDER = 'hikimori';
-const ALLOWED_FORMATS = 'jpg,jpeg,png,webp,gif,avif,svg';
+const ALLOWED_FORMATS = 'jpg,jpeg,png,webp,gif,avif,svg,heic,heif';
 async function requireAdmin(req) {
     const m = String(req.headers?.authorization || '').match(/^Bearer\s+([\w-]+\.[\w-]+\.[\w-]+)$/);
     if (!m)
