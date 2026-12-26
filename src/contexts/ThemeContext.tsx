@@ -2,10 +2,10 @@
 // Context global untuk toggle tema: terang ('light') & gelap ('dark').
 // Menyetel atribut data-theme di <html>, semua warna situs (CSS variables
 // di index.css) otomatis mengikuti lewat selector [data-theme="..."].
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { flushSync } from 'react-dom';
 
 export type Mode = 'light' | 'dark';
-const LS_THEME = 'hk_theme';
 
 interface ThemeContextValue {
   mode: Mode;
@@ -15,27 +15,32 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const readInitialMode = (): Mode => {
-  try {
-    const saved = localStorage.getItem(LS_THEME);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {}
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
-  }
-  return 'light';
+const apply = (m: Mode) => {
+  document.documentElement.setAttribute('data-theme', m);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', m === 'dark' ? '#0E0F14' : '#EEECE6');
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [mode, setModeState] = useState<Mode>(readInitialMode);
+  // Situs selalu dibuka dalam mode terang; pilihan gelap berlaku sampai halaman dimuat ulang.
+  const [mode, setModeState] = useState<Mode>('light');
+  const running = useRef<ViewTransition | null>(null);
+  const target = useRef<Mode>('light'); // tujuan klik terakhir; `mode` baru berubah setelah browser memotret tampilan lama
 
-  useEffect(() => {
-    try { localStorage.setItem(LS_THEME, mode); } catch {}
-    try { document.documentElement.setAttribute('data-theme', mode); } catch {}
-  }, [mode]);
+  useEffect(() => apply(mode), [mode]);
 
-  const setMode = useCallback((m: Mode) => setModeState(m), []);
-  const toggle = useCallback(() => setModeState(m => (m === 'light' ? 'dark' : 'light')), []);
+  const setMode = useCallback((m: Mode) => {
+    target.current = m;
+    const swap = () => { flushSync(() => setModeState(m)); apply(m); };
+    if (!document.startViewTransition || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
+    // Pudar pelan antara potret tema lama dan baru; gayanya di index.css
+    const root = document.documentElement;
+    root.dataset.themeFx = '';
+    const vt = document.startViewTransition(swap);
+    running.current = vt;
+    vt.ready.catch(() => {}); // dilewati browser (mis. tab tersembunyi): tema tetap berganti
+    vt.finished.finally(() => { if (running.current === vt) delete root.dataset.themeFx; });
+  }, []);
+  const toggle = useCallback(() => setMode(target.current === 'light' ? 'dark' : 'light'), [setMode]);
 
   return (
     <ThemeContext.Provider value={{ mode, setMode, toggle }}>

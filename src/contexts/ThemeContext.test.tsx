@@ -19,6 +19,9 @@ const ThemeHarness = () => {
 };
 
 test('ThemeContext: toggle beralih light <-> dark dan setAttribute data-theme di html', async () => {
+  // Pilihan lama & perangkat bertema gelap tidak boleh mengubah bawaan terang
+  localStorage.setItem('hk_theme', 'dark');
+  window.matchMedia = ((media: string) => ({ media, matches: media.includes('dark') })) as any;
   const host = document.createElement('div');
   document.body.appendChild(host);
   const root = createRoot(host);
@@ -53,4 +56,22 @@ test('ThemeContext: toggle beralih light <-> dark dan setAttribute data-theme di
     root.unmount();
   });
   document.body.removeChild(host);
+});
+
+test('ThemeContext: klik cepat saat transisi belum diterapkan tetap bergantian', async () => {
+  const pending: (() => void)[] = [];
+  window.matchMedia = ((media: string) => ({ media, matches: false })) as any;
+  (document as any).startViewTransition = (cb: () => void) => {
+    pending.push(cb);
+    return { ready: Promise.resolve(), finished: Promise.resolve() };
+  };
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  await act(async () => { root.render(<ThemeProvider><ThemeHarness /></ThemeProvider>); });
+  const btn = host.querySelector('button')!;
+  await act(async () => { btn.click(); btn.click(); btn.click(); });
+  await act(async () => { pending.forEach(cb => cb()); });
+  expect(btn.textContent).toContain('Current: dark');
+  await act(async () => { root.unmount(); });
+  delete (document as any).startViewTransition;
 });
