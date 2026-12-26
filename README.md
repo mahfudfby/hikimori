@@ -21,9 +21,7 @@ URL lama `/about`, `/services` otomatis diarahkan ke halaman baru. Setiap kartu 
 
 ## Intro
 
-Monogram **HK** (SVG, sama dengan `src/components/LogoMark.tsx`) dirakit dari piksel → **cat air muncrat** dari logo → **berputar** jadi pusaran di tengah → cat membentuk huruf **H-I-K-I-M-O-R-I satu per satu** → huruf tajam muncul di atas cat lalu cat meresap. Semua di `index.html` (canvas 2D, tanpa library). HP: partikel 240 (desktop 640), resolusi 1×, durasi lebih singkat. Klik di mana saja untuk melewati; tidak tampil di `/admin`.
-
-**Sekali per sesi:** intro penuh tampil saat pertama kali membuka situs; reload / kunjungan ulang di sesi (tab) yang sama memakai versi kilat ±1 detik. Untuk selalu menampilkan intro penuh, ganti `var QUICK = false; try { ... }` di `index.html` menjadi `var QUICK = false;`.
+Motion bumper ±11,1 detik di setiap reload: goresan cahaya terpencar → menyambung jadi garis tepi logo HK & HIKIMORI yang berputar tegak → sinar menyapu dari balik logo → logo asli → kilat saber mengelilingi kotak emas dan berkilau di sudut kiri atasnya → logo memudar, nama & jabatan tampil sendirian → layar emas melebur ke hero. Semua di `index.html` (WebGL untuk cahaya + CSS transform/opacity untuk tulisan, tanpa library). Klik di mana saja untuk melewati; tidak tampil di `/admin`; dipersingkat bila perangkat meminta gerak dikurangi. Lama tampil diatur lewat `MIN` di skrip intro.
 
 ## Dashboard
 

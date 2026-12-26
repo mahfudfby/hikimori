@@ -33,7 +33,7 @@
     <!-- logo navbar = elemen LCP (Lighthouse) -->
     <link rel="preload" as="image" href="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_56/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png" imagesrcset="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_56/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png 2x, https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_84/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png 3x" fetchpriority="high" />
     <!-- Model hero banner = elemen LCP Beranda -->
-    <link rel="preload" as="image" href="/hero/model.webp" imagesrcset="/hero/model-520.webp 520w, /hero/model.webp 710w" imagesizes="(max-width: 860px) 340px, 450px" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero/model.webp" imagesrcset="/hero/model-520.webp 520w, /hero/model.webp 710w" imagesizes="(max-width: 860px) 340px, 670px" fetchpriority="high" />
     <!-- Satu font variabel saja (Inter 300–600), tidak render-blocking -->
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" /></noscript>
 
@@ -43,98 +43,49 @@
     <script>if(!document.documentElement.classList.contains('lite')){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap';document.head.appendChild(l);}</script>
 
     <!-- Catatan: jangan animasikan filter/blur pada logo — Safari iOS merendernya jadi kotak putih. -->
-    <!-- ═══ Intro "lensa auto-focus" (±5,6 dtk, tiap reload): bracket cetak biru maju-mundur mencari fokus → kunci → logo zoom & berkilau.
-         Ringan: hanya CSS transform/opacity, tanpa canvas, tanpa animasi filter. ═══ -->
+    <!-- ═══ Intro motion bumper (±11,1 dtk, tiap reload): goresan cahaya terpencar → menyambung jadi garis tepi logo HK & HIKIMORI yang berputar tegak → sinar menyapu dari balik logo → logo asli → kilat saber mengelilingi kotak emas dan berkilau di sudut kiri atasnya → logo memudar, nama & jabatan tampil sendirian.
+         Cahaya digambar di WebGL tanpa library; tulisan kecil memakai CSS transform/opacity. ═══ -->
     <style>
-      #intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;color:#EEF4FA;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;cursor:pointer;--ez:cubic-bezier(.22,1,.36,1);--gold:#F4D58A;--gold2:#C9971C;--cy:#9EE6F2;--lock:2.4s}
-      #intro .pane{position:absolute;top:0;bottom:0;width:50.5%;background:#0A0C14;overflow:hidden;transition:transform 1s cubic-bezier(.76,0,.24,1)}
+      #intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;color:#EEF4FA;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;cursor:pointer;--ez:cubic-bezier(.22,1,.36,1);--gold:#F4D58A;--gold2:#C9971C;}
+      /* semua gerak menunggu gambar logo siap */
+      #intro:not(.go) *{animation-play-state:paused!important}
+      #intro .pane{position:absolute;top:0;bottom:0;width:50.5%;background:#05060C;overflow:hidden;transition:transform 1s cubic-bezier(.76,0,.24,1)}
       #intro .pane.l{left:0}#intro .pane.r{right:0}
-      /* aurora tipis: pita cahaya lembut yang melayang (gradien sudah lembut, tanpa filter) */
-      #intro .aur{position:absolute;inset:0;pointer-events:none;opacity:0;animation:hkIn 2s ease .1s forwards}
-      #intro .aur i{position:absolute;left:-30%;width:160%;height:34vh;border-radius:50%;opacity:.9;will-change:transform;
-        -webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 20%,transparent 72%);mask:radial-gradient(50% 50% at 50% 50%,#000 20%,transparent 72%)}
-      #intro .aur i:nth-child(1){top:8%;background:linear-gradient(90deg,transparent 5%,rgba(201,151,28,.20) 30%,rgba(244,213,138,.16) 50%,rgba(158,230,242,.10) 70%,transparent 95%);transform:rotate(-14deg);animation:float1 9s ease-in-out infinite alternate}
-      #intro .aur i:nth-child(2){top:52%;background:linear-gradient(90deg,transparent 5%,rgba(158,230,242,.14) 35%,rgba(188,174,246,.10) 55%,rgba(201,151,28,.10) 75%,transparent 95%);transform:rotate(10deg);animation:float2 11s ease-in-out infinite alternate}
-      #intro .aur i:nth-child(3){top:30%;height:20vh;background:linear-gradient(90deg,transparent 10%,rgba(244,213,138,.10) 45%,rgba(158,230,242,.08) 60%,transparent 90%);transform:rotate(-4deg);animation:float3 13s ease-in-out infinite alternate}
-      /* grid cetak biru, memudar ke tepi */
-      #intro .grid{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 62%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 62%);animation:hkIn 1s ease .05s forwards}
-      /* garis grid di lapisan sendiri yang digeser via transform (komposit GPU, tanpa repaint layar penuh tiap frame) */
-      #intro .grid::before{content:"";position:absolute;top:-44px;left:-44px;right:0;bottom:0;background:linear-gradient(rgba(158,230,242,.07) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(158,230,242,.07) 1px,transparent 1px) 0 0/44px 44px;will-change:transform;animation:gridPan 6s linear infinite}
-      /* sudut HUD layar */
-      #intro .hud{position:absolute;inset:clamp(14px,3vw,28px);pointer-events:none}
-      #intro .hud i{position:absolute;width:22px;height:22px;border:1px solid rgba(244,213,138,.5);opacity:0;animation:hudIn .7s var(--ez) forwards}
-      #intro .hud i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;animation-delay:.15s}
-      #intro .hud i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;animation-delay:.22s}
-      #intro .hud i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;animation-delay:.29s}
-      #intro .hud i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;animation-delay:.36s}
-      #intro .hud span{position:absolute;font:500 .6rem/1 ui-monospace,Consolas,monospace;letter-spacing:.24em;text-transform:uppercase;color:rgba(158,230,242,.6);opacity:0;animation:hkIn .8s ease .5s forwards}
-      #intro .hud .tl{left:34px;top:6px}#intro .hud .br{right:34px;bottom:6px;color:rgba(244,213,138,.65)}
-      #intro .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.4vh,20px);transition:transform 1s var(--ez),opacity .6s ease}
-      /* ── Bidikan: bracket mencari fokus (maju-mundur meredam) lalu mengunci ── */
-      #intro .emblem{position:relative;width:clamp(180px,32vw,240px);aspect-ratio:1;display:grid;place-items:center}
-      #intro .focus{position:absolute;inset:0;transform:scale(1.55);opacity:0;animation:hkIn .6s ease .15s forwards,hunt 2.25s linear .15s forwards}
-      #intro .focus b{position:absolute;width:22%;height:22%;border:2px solid var(--gold);opacity:.75;animation:lockFlash .5s ease var(--lock) forwards}
-      #intro .focus b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:4px}
-      #intro .focus b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:4px}
-      #intro .focus b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:4px}
-      #intro .focus b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:4px}
-      /* garis bidik tengah & kotak dalam putus-putus */
-      #intro .reticle{position:absolute;inset:-8%;pointer-events:none;opacity:0;animation:hkIn .6s ease .4s forwards}
-      #intro .reticle i{position:absolute;background:rgba(158,230,242,.5)}
-      #intro .reticle i:nth-child(1){left:50%;top:0;width:1px;height:9%}#intro .reticle i:nth-child(2){left:50%;bottom:0;width:1px;height:9%}
-      #intro .reticle i:nth-child(3){top:50%;left:0;height:1px;width:9%}#intro .reticle i:nth-child(4){top:50%;right:0;height:1px;width:9%}
-      #intro .inner{position:absolute;inset:13%;border:1px dashed rgba(158,230,242,.4);opacity:0;animation:hkIn .5s ease var(--lock) forwards}
-      #intro .af{position:absolute;left:0;top:-1.6em;font:600 .6rem/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;color:rgba(158,230,242,.75)}
-      #intro .af::before{content:"AF ···";animation:afBlink .5s steps(1) 4 .2s}
-      #intro .af::after{content:"";position:absolute;left:0;top:0;white-space:nowrap;color:var(--gold);opacity:0;animation:hkIn .2s ease var(--lock) forwards}
-      #intro .af.locked::before{content:""}#intro .af.locked::after{content:"AF ● LOCK"}
-      /* logo: samar saat dicari, lalu zoom maju setelah terkunci dan berkilau */
-      #intro .mark{position:relative;width:62%;overflow:hidden;opacity:0;transform:scale(.86);animation:seek 2.1s ease .25s forwards,zoomIn 1s cubic-bezier(.2,1.25,.35,1) var(--lock) forwards}
-      #intro .mark img{display:block;width:100%;height:auto}
-      #intro .mark::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,244,200,.8) 50%,transparent 60%);opacity:0;animation:glint 1s ease-in-out calc(var(--lock) + .55s) forwards}
-      /* wordmark: tiap huruf naik dari balik masker */
-      #intro .word{display:flex;font-weight:700;font-size:clamp(1.9rem,7vw,3.2rem);letter-spacing:.3em;margin-right:-.3em;line-height:1}
-      #intro .word span{display:inline-block;overflow:hidden;padding:.08em 0}
-      #intro .word i{display:inline-block;font-style:normal;transform:translateY(110%);animation:rise .75s var(--ez) calc(2.75s + var(--i) * 60ms) forwards}
-      #intro .word i.g{color:var(--gold);text-shadow:0 0 18px rgba(244,213,138,.35)}
-      #intro .line{width:min(300px,62vw);height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--cy),transparent);transform:scaleX(0);animation:draw .9s var(--ez) 3.35s forwards}
-      /* nama: muncul (tanpa gerak huruf), lalu zoom halus + silau emas di akhir */
-      #intro .sub{display:flex;font:600 clamp(.78rem,3vw,1rem)/1 ui-monospace,Consolas,monospace;letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase}
-      #intro .sub{--z:1.4;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;transform:translateZ(0);animation:nameZoom 1.6s cubic-bezier(.16,1,.3,1) 4.3s forwards}@media (max-width:480px){#intro .sub{--z:1.16}}
-      #intro .sub i{display:inline-block;font-style:normal;min-width:.45em;opacity:0;animation:hkIn .5s ease calc(3.55s + var(--i) * 25ms) forwards,nameGlint .9s ease-in-out calc(4.45s + var(--i) * 40ms) both}
-      #intro .role{font-size:clamp(.7rem,2.5vw,.82rem);letter-spacing:.18em;text-transform:uppercase;color:rgba(238,244,250,.55);opacity:0;animation:hkIn .8s ease 4.1s forwards}
-      /* bilah progres bawah */
-      #intro .prog{position:absolute;left:50%;bottom:clamp(36px,7vh,60px);width:min(220px,54vw);height:2px;margin-left:calc(min(220px,54vw) / -2);background:rgba(158,230,242,.12);border-radius:2px;overflow:hidden;opacity:0;animation:hkIn .6s ease .4s forwards}
-      #intro .prog b{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold),var(--cy));transform:scaleX(0);transform-origin:0 50%;animation:draw 5.2s cubic-bezier(.4,0,.2,1) .2s forwards}
+      /* langit biru tua di kiri, seperti video acuan */
+      #intro .sky{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 90% at 0% 30%,rgba(38,52,120,.30),transparent 70%);opacity:0;animation:hkIn 1.6s ease .1s forwards}
+      #intro>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+      #intro .stage{position:relative;transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .7s ease}
+      #intro .cam{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.6vh,22px)}
+      /* logo & tulisan asli tersembunyi sampai sinar menyapu; .flat = cadangan tanpa WebGL / kurangi gerak */
+      #intro .logo{width:clamp(280px,42vw,600px)}
+      #intro .logo img{display:block;width:100%;height:auto;opacity:0}
+      #intro.flat .logo img,#intro.flat .word i{opacity:1}
+      #intro .word{position:relative;display:flex;font-weight:700;font-size:clamp(2.1rem,5.2vw,4.4rem);letter-spacing:.3em;margin-right:-.3em;line-height:1}
+      #intro .word span,#intro .sub span{display:inline-block;padding:.14em 0}
+      #intro .sub span{overflow:hidden}
+      #intro .sub i{display:inline-block;font-style:normal;transform:translateY(135%);animation:rise .95s var(--ez) calc(var(--i) * 22ms) forwards paused}
+      #intro .word i{display:inline-block;font-style:normal;opacity:0}
+      #intro .word i.g{color:var(--gold)}
+      /* nama & jabatan: sendirian di tengah layar setelah logo memudar; di .flat ikut di bawah logo */
+      #intro .who{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,18px)}
+      #intro.flat .who{position:static;transform:none}
+      #intro .sub{display:flex;font-weight:600;font-size:clamp(.95rem,4.3vw,1.6rem);line-height:1;letter-spacing:.22em;margin-right:-.22em;text-transform:uppercase}
+      #intro .sub i{min-width:.4em}
+      #intro .role{font-size:clamp(.7rem,2.9vw,1rem);letter-spacing:.16em;text-transform:uppercase;color:rgba(238,244,250,.6);opacity:0;animation:hkIn 1s ease .35s forwards paused}
+      #intro.named .sub i,#intro.named .role,#intro.flat .sub i,#intro.flat .role{animation-play-state:running}
       #intro .seam{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,var(--gold),transparent);opacity:0;pointer-events:none}
-      /* keluar: isi melebur (blur + membesar), layar terisi gradasi emas yang sama dengan latar hero, lalu larut diagonal */
+      /* keluar: isi melebur (memudar + membesar), layar terisi gradasi emas yang sama dengan latar hero, lalu larut diagonal */
       #intro.out{pointer-events:none;-webkit-mask-image:linear-gradient(128deg,transparent 0%,transparent 33%,#000 66%,#000 100%);mask-image:linear-gradient(128deg,transparent 0%,transparent 33%,#000 66%,#000 100%);-webkit-mask-size:300% 300%;mask-size:300% 300%;-webkit-mask-position:100% 100%;mask-position:100% 100%;animation:melt 1.15s cubic-bezier(.45,0,.3,1) .5s forwards}
       #intro .seam{inset:0;left:0;width:auto;margin:0;background:linear-gradient(128deg,#4A3610 0%,#A87A17 34%,#E3B536 66%,#FFDC74 100%)}
       #intro.out .seam{animation:flood .75s cubic-bezier(.4,0,.2,1) forwards}
-      #intro.out .stage{transform:scale(1.14);filter:blur(14px);opacity:0;transition:transform .8s cubic-bezier(.4,0,.2,1),filter .8s ease,opacity .7s ease}
-      #intro.out .hud,#intro.out .prog,#intro.out .grid,#intro.out .aur{opacity:0!important;transition:opacity .5s ease}
+      #intro.out .stage{transform:scale(1.14);opacity:0}
+      #intro.out>canvas{transform:scale(1.14);opacity:0;transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .7s ease}
+      #intro.out .sky{animation:none;opacity:0}
       html.intro-lock,html.intro-lock body{overflow:hidden}
       @keyframes hkIn{to{opacity:1}}
-      @keyframes hudIn{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
-      /* lensa mencari fokus: satu tarikan maju-mundur yang pelan & halus, tanpa memantul, berhenti tepat 1 */
-      @keyframes hunt{0%{transform:scale(1.55);animation-timing-function:cubic-bezier(.45,0,.25,1)}48%{transform:scale(.93);animation-timing-function:cubic-bezier(.45,0,.25,1)}80%{transform:scale(1.035);animation-timing-function:cubic-bezier(.4,0,.2,1)}100%{transform:scale(1)}}
-      @keyframes lockFlash{0%{opacity:.75;border-color:var(--gold)}30%{opacity:1;border-color:#FFF4C8;box-shadow:0 0 12px rgba(244,213,138,.6)}100%{opacity:1;border-color:var(--gold);box-shadow:none}}
-      @keyframes afBlink{50%{opacity:.2}}
-      /* logo "mencari": samar, sedikit naik-turun skalanya mengikuti bracket */
-      @keyframes seek{0%{opacity:0;transform:scale(.86)}30%{opacity:.45;transform:scale(.92)}60%{opacity:.5;transform:scale(.88)}100%{opacity:.55;transform:scale(.9)}}
-      /* setelah terkunci: zoom maju melewati ukuran lalu mantap di 1 */
-      @keyframes zoomIn{0%{opacity:.55;transform:scale(.9)}55%{opacity:1;transform:scale(1.14)}100%{opacity:1;transform:scale(1)}}
-      @keyframes glint{0%{opacity:1;transform:translateX(-80%)}85%{opacity:1}100%{opacity:0;transform:translateX(80%)}}
       @keyframes rise{to{transform:none}}
-      @keyframes draw{to{transform:scaleX(1)}}
-      @keyframes nameZoom{to{transform:translateZ(0) scale(var(--z))}}
-      @keyframes nameGlint{0%,100%{color:inherit;text-shadow:none}50%{color:#FFF4C8;text-shadow:0 0 14px rgba(244,213,138,.7)}}
       @keyframes flood{to{opacity:1}}
       @keyframes melt{to{-webkit-mask-position:0 0;mask-position:0 0}}
-      @keyframes gridPan{to{transform:translate(44px,44px)}}
-      @keyframes float1{0%{transform:rotate(-14deg) translate(-6%,0) scaleY(1)}50%{transform:rotate(-10deg) translate(2%,4vh) scaleY(1.25)}100%{transform:rotate(-16deg) translate(8%,-2vh) scaleY(.9)}}
-      @keyframes float2{0%{transform:rotate(10deg) translate(6%,0) scaleY(1)}50%{transform:rotate(6deg) translate(-3%,-5vh) scaleY(1.3)}100%{transform:rotate(12deg) translate(-8%,2vh) scaleY(.85)}}
-      @keyframes float3{0%{transform:rotate(-4deg) translate(0,0)}100%{transform:rotate(3deg) translate(-6%,6vh) scaleY(1.4)}}
       @media (prefers-reduced-motion:reduce){#intro.out{animation:none;opacity:0;transition:opacity .2s}#intro *,#intro *::before,#intro *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.2s!important}}
     </style>
 
@@ -194,24 +145,15 @@
     <noscript>Aktifkan JavaScript untuk membuka situs ini.</noscript>
     <div id="intro" role="presentation" aria-hidden="true">
       <div class="pane l"></div><div class="pane r"></div>
-      <div class="aur"><i></i><i></i><i></i></div>
-      <div class="grid"></div>
-      <div class="hud"><i></i><i></i><i></i><i></i><span class="tl">HK // portofolio</span><span class="br">hikimori.web.id</span></div>
+      <div class="sky"></div>
       <div class="seam"></div>
-      <div class="stage">
-        <div class="emblem">
-          <div class="reticle"><i></i><i></i><i></i><i></i></div>
-          <div class="inner"></div>
-          <div class="focus"><b></b><b></b><b></b><b></b><span class="af" id="intro-af"></span></div>
-          <!-- Ikon HK (potongan logo Cloudinary, sama dengan src/components/LogoMark.tsx) -->
-          <div class="mark"><img alt="" fetchpriority="high" width="361" height="160" src="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_160/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png" /></div>
-        </div>
+      <div class="stage"><div class="cam">
+        <!-- Logo HK (potongan logo Cloudinary, sama dengan src/components/LogoMark.tsx, lebih tajam) -->
+        <div class="logo"><img alt="" crossorigin="anonymous" fetchpriority="high" width="361" height="160" src="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_320/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png" /></div>
         <div class="word" id="intro-word"></div>
-        <div class="line"></div>
-        <div class="sub" id="intro-sub"></div>
-        <div class="role">Human Resources &amp; Administration</div>
-      </div>
-      <div class="prog"><b></b></div>
+        <div class="who"><div class="sub" id="intro-sub"></div><div class="role">Human Resources &amp; Administration</div></div>
+      </div></div>
+      <canvas id="intro-light"></canvas>
     </div>
     <script>
       (function () {
@@ -231,19 +173,174 @@
         }
         split('intro-word', 'HIKIMORI', 4);
         split('intro-sub', 'Mahfud Febry Styanto', -1);
-        // Label lensa berganti "AF ● LOCK" saat bracket mengunci (sinkron dengan --lock 2,4 dtk)
-        setTimeout(function () { var af = document.getElementById('intro-af'); af && af.classList.add('locked'); }, reduce ? 0 : 2400);
-        // Tampil di setiap reload; minimal ±5 dtk agar seluruh rangkaian sempat terlihat
-        var MIN = reduce ? 400 : 5600, t0 = performance.now(), ready = false, done = false, scheduled = false;
+        // Tampil di setiap reload; minimal ±11,1 dtk agar seluruh rangkaian sempat terlihat
+        var MIN = reduce ? 400 : 11100, t0 = performance.now(), ready = false, done = false, scheduled = false;
         function close() {
           if (done) return; done = true;
           el.classList.add('out'); root.classList.remove('intro-lock');
           setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); }, reduce ? 250 : 1700); // sama dengan lama animasi melt; hero mulai setelah elemen ini dilepas
         }
-        function tryClose() { if (ready && !scheduled) { scheduled = true; setTimeout(close, Math.max(0, MIN - (performance.now() - t0))); } }
+        function wait() { var left = MIN - (performance.now() - t0); if (left > 0) setTimeout(wait, left); else close(); } // t0 mundur bila animasi sempat tersendat
+        function tryClose() { if (ready && went && !scheduled) { scheduled = true; wait(); } }
         window.__hkIntroDone = function () { ready = true; tryClose(); };
+        // Goresan cahaya WebGL, mengikuti video acuan: goresan terpencar di atas logo yang rebah, lalu menyambung sambil
+        // kamera mendekat, memutar logo sampai tegak, dan mundur dalam satu gerakan tanpa potongan (0,3-4,7 dtk). Sinar menyapu dari balik logo (4,0-6,4), lalu logo asli tampil.
+        // Penutup: satu kilat saber mengelilingi kotak emas (5,7-8,1) dan memicu kilau di sudut kiri atasnya; logo memudar (8,4-9,15), lalu nama & jabatan tampil sendirian.
+        // Garis tepi dilacak dari gambar logo dan tulisan HIKIMORI saat dimuat; tanpa WebGL logo langsung tampil diam.
+        var logo = el.querySelector('.logo'), pic = logo.querySelector('img'), word = document.getElementById('intro-word'), went = false;
+        function go(play) {
+          if (went) return; went = true; t0 = performance.now();
+          var cv = document.getElementById('intro-light'), ok = false;
+          el.classList.add('go');
+          try { ok = play && light(cv); } catch (e) { /* perangkat menolak WebGL atau pembacaan gambar */ }
+          if (!ok) { cv.remove(); el.classList.add('flat'); MIN = Math.min(MIN, 3000); }
+          tryClose();
+        }
+        function light(cv) {
+          var W = innerWidth, H = innerHeight, small = W < 700, dpr = Math.min(devicePixelRatio || 1, small ? 1.75 : 2, Math.sqrt(2.6e6 / (W * H)));
+          var g = cv.getContext('webgl', { alpha: true, antialias: false, depth: false }); if (!g) return false;
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          var unit = function (x) { return Math.max(0, Math.min(1, x)); }, soft = function (x) { x = unit(x); return x * x * (3 - 2 * x); }, mix = function (a, b, k) { return a + (b - a) * k; };
+          var ease = function (x) { x = unit(x); return x * x * x * (x * (x * 6 - 15) + 10); }, hill = function (x) { x = Math.sin(Math.PI * unit(x)); return x * x; }, seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+          // 1. Gabungan logo + tulisan di satu canvas (2 piksel per satuan logo; lebar logo = 361 satuan)
+          var a = logo.getBoundingClientRect(), b = word.getBoundingClientRect(), U = a.width / 361, PAD = 8, left = a.left - PAD * U, top = a.top - PAD * U;
+          var mw = Math.ceil(2 * (361 + 2 * PAD)), mh = Math.ceil(2 * ((b.bottom - a.top) / U + 2 * PAD)), mask = document.createElement('canvas'), x = mask.getContext('2d', { willReadFrequently: true });
+          mask.width = mw; mask.height = mh; x.drawImage(pic, 2 * PAD, 2 * PAD, 722, 320);
+          var img = x.getImageData(0, 0, mw, mh), d = img.data, f = new Float32Array(mw * mh), i, j, k;
+          for (i = 0; i < f.length; i++) { k = unit((Math.max(d[i * 4], d[i * 4 + 1]) - 70) / 70) * d[i * 4 + 3] / 255; f[i] = k; d[i * 4 + 3] = 255 * k; }
+          x.putImageData(img, 0, 0);
+          // tulisan digambar ke canvas sendiri dan itu juga yang tampil di akhir, jadi selalu pas dengan garisnya walau font baru selesai dimuat
+          var ink = document.createElement('canvas'), n = ink.getContext('2d'), css = getComputedStyle(word), q = Math.max(2, dpr);
+          ink.width = b.width * q; ink.height = b.height * q; ink.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0'; n.scale(q, q); n.textBaseline = 'middle'; n.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
+          word.querySelectorAll('i').forEach(function (c) { var r = c.getBoundingClientRect(); n.fillStyle = c.className ? '#F4D58A' : '#EEF4FA'; n.fillText(c.textContent, r.left - b.left, b.height * .52); });
+          word.appendChild(ink); x.drawImage(ink, (b.left - left) / U * 2, (b.top - top) / U * 2, b.width / U * 2, b.height / U * 2);
+          d = x.getImageData(0, 0, mw, mh).data; for (i = 0; i < f.length; i++) f[i] = d[i * 4 + 3] / 255;
+
+          // 2. Lacak garis tepi (marching squares): next[] menyambung titik potong antar sel
+          var next = new Int32Array(2 * mw * mh).fill(-1), LINKS = ['', 'LT', 'TR', 'LR', 'RB', 'LTRB', 'TB', 'LB', 'BL', 'BT', 'TRBL', 'BR', 'RL', 'RT', 'TL', ''];
+          for (j = 0; j < mh - 1; j++) for (i = 0; i < mw - 1; i++) {
+            k = j * mw + i; var s = LINKS[(f[k] > .5) | (f[k + 1] > .5) << 1 | (f[k + mw + 1] > .5) << 2 | (f[k + mw] > .5) << 3];
+            for (var c = 0; c < s.length; c += 2) { var id = function (e) { return e === 'T' ? 2 * k : e === 'B' ? 2 * (k + mw) : e === 'L' ? 2 * k + 1 : 2 * k + 3; }; next[id(s[c])] = id(s[c + 1]); }
+          }
+          var data = [], count = 0, wordY = (b.top - top) / U, mid = [W / 2, (a.top + b.bottom) / 2], gold0 = PAD + 190;
+          function quad(p, r, zp, zr, m, o, u, v, id, gold) { [[0, -1], [0, 1], [1, -1], [1, 1]].forEach(function (e) { data.push(p[0], p[1], zp, m[0], r[0], r[1], zr, o[0], e[0], e[1], e[0] ? v : u, id, m[1], m[2], o[1], o[2], gold); }); count++; }
+          for (var from = 0; from < next.length; from++) {
+            if (next[from] < 0) continue;
+            var pts = [], at = from;
+            while (next[at] >= 0) { k = at >> 1; i = k % mw; j = (k - i) / mw; var t1 = at & 1 ? k + mw : k + 1, h = (.5 - f[k]) / (f[t1] - f[k]); pts.push(at & 1 ? [i / 2, (j + h) / 2] : [(i + h) / 2, j / 2]); s = next[at]; next[at] = -1; at = s; }
+            var N = pts.length; if (N < 24) continue;
+            for (c = 0; c < 2; c++) pts = pts.map(function (p, i) { var l = pts[(i + N - 1) % N], r = pts[(i + 1) % N]; return [(l[0] + 2 * p[0] + r[0]) / 4, (l[1] + 2 * p[1] + r[1]) / 4]; });
+            var line = [], step = small ? 4 : 3; for (i = 0; i < N; i += step) line.push([left + pts[i][0] * U - mid[0], top + pts[i][1] * U - mid[1]]);
+            var gold = pts[0][1] < wordY ? +(pts[0][0] > gold0) : +(Math.abs(left + pts[0][0] * U - word.children[4].getBoundingClientRect().left - b.height * .4) < b.height * .5), L = line.length;
+            // garis dibagi jadi goresan; simpangannya menerus dari goresan ke goresan, jadi garis tidak pernah patah
+            var cuts = [], bend = []; for (i = 0; i < L; i += len) { var len = Math.min(L - i, Math.round(mix(L < 40 ? 5 : 9, L < 40 ? 11 : 30, rnd()))); if (L - i - len < 4) len = L - i; cuts.push([i, len, rnd()]); }
+            cuts.forEach(function () { bend.push([rnd(), rnd(), rnd()]); });
+            cuts.forEach(function (z, n) {
+              var A = bend[n], B = bend[(n + 1) % bend.length], way = function (k) { k = soft(k); return [mix(A[0], B[0], k), mix(A[1], B[1], k), mix(A[2], B[2], k)]; };
+              for (j = 0; j < z[1]; j++) for (c = 0; c < 2; c++) quad(line[(z[0] + j) % L], line[(z[0] + j + 1) % L], c, c, way(j / z[1]), way((j + 1) / z[1]), j / z[1], (j + 1) / z[1], z[2], gold);
+              quad(line[z[0]], line[z[0]], 0, 1, A, A, .3, .7, z[2], gold);
+            });
+          }
+          if (count * 4 > 65535) return false;
+
+          // 3. Shader
+          function prog(vs, fs) {
+            var o = g.createProgram(); [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, 'precision highp float;' + fs]].forEach(function (z) { var s = g.createShader(z[0]); g.shaderSource(s, z[1]); g.compileShader(s); g.attachShader(o, s); });
+            g.bindAttribLocation(o, 0, 'p'); g.linkProgram(o); if (!g.getProgramParameter(o, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(o) || 'shader');
+            var loc = {}; return { o: o, u: function (name, v) { var l = loc[name] || (loc[name] = g.getUniformLocation(o, name)); if (v.length) g['uniform' + v.length + 'fv'](l, v); else g.uniform1f(l, v); }, tex: function (name, unitNo, t) { g.activeTexture(g.TEXTURE0 + unitNo); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(g.getUniformLocation(o, name), unitNo); } };
+          }
+          var strokes = prog('attribute vec4 p,q,e,r;attribute float w;uniform vec2 res,mid;uniform vec4 rot;uniform vec4 fx;uniform vec3 wid;uniform float sweep;varying vec4 c;varying vec3 s;' +
+            'vec4 cam(vec4 a,vec2 o){float z=a.z<.5?fx.x*a.w*a.w:-fx.z;vec2 m=a.xy+(a.z<.5?(o-.5)*fx.y:vec2(0));float A=cos(rot.x),B=sin(rot.x);m=vec2(m.x*A-m.y*B,m.x*B+m.y*A);A=cos(rot.y);B=sin(rot.y);vec3 v=vec3(m.x,m.y*A-z*B,m.y*B+z*A);A=cos(rot.z);B=sin(rot.z);v=vec3(v.x*A+v.z*B,v.y,v.z*A-v.x*B)*rot.w;float F=max(res.x,res.y)*1.15,w=F/max(F-v.z,F*.2);return vec4(mid+v.xy*w,v.z,w);}' +
+            'void main(){vec4 a=cam(p,r.xy),b=cam(q,r.zw);vec2 d=b.xy-a.xy;d=d/max(length(d),.001);vec4 h=mix(a,b,e.x);float back=mix(p.z,q.z,e.x),coc=wid.y+abs(h.z)*wid.z+back*wid.x*2.2*fx.w,W=wid.x*mix(1.,h.w*rot.w,.55);' +
+            'vec2 o=h.xy+vec2(-d.y,d.x)*e.y*(W+coc)*1.7;float band=exp(-pow((h.x/res.x-sweep)*3.2,2.));' +
+            'vec3 cool=mix(vec3(.72,.86,1.),vec3(.62,.58,1.),p.w*p.w*min(1.,fx.x*.05)),warm=vec3(1.,.74,.26);c.rgb=mix(cool,warm,w);c.rgb=mix(c.rgb,mix(vec3(.16,.42,.75),vec3(.62,.36,.06),w)*.5+band*vec3(.9,.95,1.)*.75,back);' +
+            'c.a=W/(W+coc*.8)*(1.3+coc*.35);s=e.yzw;gl_Position=vec4(o.x/res.x*2.-1.,1.-o.y/res.y*2.,0,1);}',
+            'varying vec4 c;varying vec3 s;uniform float grow,time,power;void main(){float k=smoothstep(0.,1.,(grow-s.z*.42)/.58),half_=mix(.07,.56,k),m=mix(.5+.36*sin(s.z*44.+time*1.1),.5,k),v=1.-smoothstep(half_-.05,half_,abs(s.y-m));' +
+            'float twinkle=mix(.8+.2*sin(time*3.+s.z*40.),1.,k);gl_FragColor=vec4(c.rgb*c.a*v*twinkle*power*exp(-s.x*s.x*3.4),1);}');
+          var FULL = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
+          var blur = prog(FULL, 'varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1);}');
+          var rays = prog(FULL, 'varying vec2 v;uniform sampler2D t,g2;uniform vec4 box;uniform vec2 res,sun;uniform float amt,flare;void main(){vec2 px=vec2(v.x,1.-v.y)*res,d=px-sun;vec3 c=vec3(0);float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);' +
+            'if(amt>.001)for(int i=0;i<36;i++){float k=(float(i)+n)/36.;vec2 m=(sun+d*(1.-k*.8)-box.xy)/box.zw;if(m.x>0.&&m.y>0.&&m.x<1.&&m.y<1.)c+=pow(texture2D(t,m).rgb,vec3(1.,1.45,1.3))*pow(1.-k,1.3);}c*=amt/36.*exp(-length(d)/res.x*1.6);' +
+            'vec3 z=vec3(0);for(int i=1;i<9;i++){float o=float(i)*.035;z+=(texture2D(g2,v+vec2(o,0)).rgb+texture2D(g2,v-vec2(o,0)).rgb)*(1.-float(i)/9.);}c+=z*.05*flare*vec3(.55,.8,1.);gl_FragColor=vec4(c,1);}');
+          var final = prog(FULL, 'varying vec2 v;uniform sampler2D l,g1,g2,ry,t;uniform vec4 box;uniform vec2 res;uniform float line,flash,streak,saber,trail,cling,unit;void main(){vec2 px=vec2(v.x,1.-v.y)*res;vec3 c=(texture2D(l,v).rgb*1.5+texture2D(g1,v).rgb*1.1+texture2D(g2,v).rgb*1.5)*line+texture2D(ry,v).rgb;' +
+            'vec2 m=(px-box.xy)/box.zw;if(m.x>0.&&m.y>0.&&m.x<1.&&m.y<1.)c+=pow(texture2D(t,m).rgb,vec3(1.,1.6,1.2))*flash;' +
+            'float y=(px.y-box.y-box.w*.3)/res.y;c+=streak*(vec3(.03,.26,.23)*exp(-pow((y-.035)/.011,2.))*exp(-v.x*2.2)+vec3(.26,.08,.03)*exp(-pow((y+.03)/.009,2.))*exp(-abs(v.x-.6)*2.));' +
+            // kilat saber: s = jarak keliling kotak emas (0-4 sisi, mulai & berakhir di sudut kiri atas); cling: bintang empat sudut di sana
+            'vec2 half_=vec2(72.5,70.5),b=(px-box.xy)/unit-vec2(281.8,86.3),q=b/half_;q/=max(abs(q.x),abs(q.y))+.0001;vec2 e=abs(b)-half_+18.;float edge=abs(length(max(e,0.))+min(max(e.x,e.y),0.)-18.);' +
+            'float s=abs(q.y)>=abs(q.x)?(q.y<0.?(q.x+1.)*.5:2.+(1.-q.x)*.5):(q.x>0.?1.+(q.y+1.)*.5:3.+(1.-q.y)*.5),u=saber-s,tail=smoothstep(-.03,.03,u)*exp(-max(u,0.)*trail);' +
+            'float a=min(saber,4.);vec2 tip=half_*(a<1.?vec2(a*2.-1.,-1.):a<2.?vec2(1.,a*2.-3.):a<3.?vec2(5.-a*2.,1.):vec2(-1.,7.-a*2.));float far=length(b-tip);' +
+            'if(saber>0.)c+=tail*(vec3(3.4)*exp(-pow(edge/2.1,2.))+vec3(1.,.86,.6)*.9*exp(-edge/4.))+exp(-max(saber-4.,0.)*3.)*(vec3(1.,.93,.78)*1.5*exp(-far/7.)+vec3(.5,.75,1.)*.3*exp(-far/24.));' +
+            'vec2 m2=b+half_-5.;float size=50.+130.*cling,r=length(m2);vec2 w=abs(m2),g=abs(vec2(m2.x+m2.y,m2.x-m2.y))*.707;' +
+            'if(cling>0.)c+=cling*(vec3(1.,.96,.86)*(exp(-w.x/size*3.4-w.y/2.6)+exp(-w.y/size*3.4-w.x/2.6))*3.6+vec3(1.,.9,.65)*(exp(-g.x/size*7.-g.y/2.)+exp(-g.y/size*7.-g.x/2.))*2.+vec3(3.2)*exp(-r*r/90.)+vec3(1.,.8,.42)*1.*exp(-r/30.));' +
+            'c=1.-exp(-c*1.35);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)*.012*step(.004,c.b);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}');
+          function texture(w, h, src) {
+            var t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+            if (src) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+            [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(function (z) { g.texParameteri(g.TEXTURE_2D, z[0], z[1]); }); return t;
+          }
+          function target(k) { var w = Math.max(1, Math.round(cv.width / k)), h = Math.max(1, Math.round(cv.height / k)), t = texture(w, h), fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t: t, fb: fb, w: w, h: h }; }
+          var sharp = target(1), n1 = target(3), n2 = target(3), w1 = target(9), w2 = target(9), beam = target(4), soften = target(4), lockup = texture(0, 0, mask);
+          var verts = g.createBuffer(), index = g.createBuffer(), square = g.createBuffer(), order = new Uint16Array(count * 6);
+          for (i = 0; i < count; i++) order.set([0, 1, 2, 2, 1, 3].map(function (z) { return z + i * 4; }), i * 6);
+          g.bindBuffer(g.ARRAY_BUFFER, verts); g.bufferData(g.ARRAY_BUFFER, new Float32Array(data), g.STATIC_DRAW); data = null;
+          g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, index); g.bufferData(g.ELEMENT_ARRAY_BUFFER, order, g.STATIC_DRAW);
+          g.bindBuffer(g.ARRAY_BUFFER, square); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+          var slots = [['p', 4, 0], ['q', 4, 16], ['e', 4, 32], ['r', 4, 48], ['w', 1, 64]].map(function (z) { return [g.getAttribLocation(strokes.o, z[0]), z[1], z[2]]; });
+          function pass(o, to, set) { g.bindFramebuffer(g.FRAMEBUFFER, to ? to.fb : null); g.viewport(0, 0, to ? to.w : cv.width, to ? to.h : cv.height); g.useProgram(o.o); set(o); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
+          function smooth(src, tmp, to, r) { pass(blur, tmp, function (o) { o.tex('t', 0, src.t); o.u('d', [r / to.w, 0]); }); pass(blur, to, function (o) { o.tex('t', 0, tmp.t); o.u('d', [0, r / to.h]); }); }
+          var box = [left, top, mw / 2 * U, mh / 2 * U], res = [W, H], fit = Math.min(1, W * .84 / (a.width * 1.5)), prev = t0, cam = el.querySelector('.cam'); // HP: logo besar tetap muat
+
+          // laju saber: pelan, naik halus sampai cepat, sangat pelan menjelang sudut, lalu cling. Ekornya memanjang saat cepat.
+          var lap = function (t) { var x = unit((t - 5.7) / 2.4); return 4 * (.87 * ease(Math.pow(unit(x / .8), 1.25)) + .13 * x); };
+          (function draw(now) {
+            if (!cv.isConnected) return;
+            if (now - prev > 40) t0 += now - prev - 40; prev = now; // perangkat tersendat: animasi menunggu, tidak melompat
+            var t = Math.max(0, (now - t0) / 1000), shown = soft((t - 4.85) / .6);
+            if (t > 9.05) el.classList.add('named');
+            pic.style.opacity = ink.style.opacity = shown * (1 - soft((t - 8.4) / .75));
+            // dorongan pelan sampai akhir: canvas dan logo asli membesar bersama, jadi layar tidak pernah diam
+            cv.style.scale = cam.style.scale = 1 + .035 * soft((t - 3.6) / 5.6);
+            if (t > 9.05) { cv.style.visibility = 'hidden'; requestAnimationFrame(draw); return; }
+            // kamera satu gerakan: [putar datar, rebah, toleh, skala]; semua kurva mulai dan berhenti dengan kecepatan nol
+            var shot = [.95 * (1 - ease((t + .3) / 4.9)), 1.08 * (1 - ease((t - .3) / 4.2)), .34 * hill((t - .9) / 3.6) - .1 * (1 - ease(t / 3)), mix(1.2 * fit, 1, ease((t - 2.4) / 2.3)) + .5 * fit * hill((t - .2) / 4.4)];
+            var join = ease((t - .4) / 3.3), focus = 7 * (1 - soft((t - .3) / 1.1));
+            g.disable(g.BLEND); [0, 1, 2, 3, 4].forEach(function (z) { g.disableVertexAttribArray(z); });
+            g.bindFramebuffer(g.FRAMEBUFFER, sharp.fb); g.viewport(0, 0, sharp.w, sharp.h); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT);
+            var line = soft((t - .3) / .5) * (1 - soft((t - 5) / .8));
+            if (line > 0) {
+              g.useProgram(strokes.o); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.bindBuffer(g.ARRAY_BUFFER, verts); slots.forEach(function (z) { g.enableVertexAttribArray(z[0]); g.vertexAttribPointer(z[0], z[1], g.FLOAT, false, 68, z[2]); });
+              strokes.u('res', res); strokes.u('mid', mid); strokes.u('rot', shot); strokes.u('fx', [46 * U * (1 - join), 26 * U * (1 - join), 24 * U * (1 - soft((t - 4.2) / .7)), 1 - soft((t - 3.6) / .9)]);
+              strokes.u('wid', [small ? .8 : 1.05, focus, .012 * (1 - soft((t - 3.4) / .8))]); strokes.u('sweep', mix(-.2, 1.2, (t - .5) / 3.8)); strokes.u('grow', unit((t - .3) / 3.7)); strokes.u('time', t); strokes.u('power', mix(1.25, 1.05, join) + .6 * soft((t - 3.95) / .7));
+              g.drawElements(g.TRIANGLES, count * 6, g.UNSIGNED_SHORT, 0); slots.forEach(function (z) { g.disableVertexAttribArray(z[0]); }); g.disable(g.BLEND);
+            }
+            g.bindBuffer(g.ARRAY_BUFFER, square); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+            smooth(sharp, n2, n1, 1.1); smooth(n1, w2, w1, 1); smooth(w1, w2, w1, 1.9);
+            var burst = soft((t - 3.95) / 1.15) * (1 - soft((t - 5.3) / 1.1)), sun = soft((t - 3.9) / 2.5);
+            pass(rays, beam, function (o) { o.tex('t', 0, lockup); o.tex('g2', 1, w1.t); o.u('box', box); o.u('res', res); o.u('sun', [box[0] + box[2] * mix(.12, .82, sun), box[1] + box[3] * mix(.1, .34, sun)]); o.u('amt', burst * 5.5); o.u('flare', line); });
+            smooth(beam, soften, beam, .9);
+            pass(final, null, function (o) { o.tex('l', 0, sharp.t); o.tex('g1', 1, n1.t); o.tex('g2', 2, w1.t); o.tex('ry', 3, beam.t); o.tex('t', 4, lockup); o.u('box', box); o.u('res', res); o.u('line', line); o.u('flash', soft((t - 4.3) / .85) * (1 - soft((t - 5.2) / 1.1)) * 1.5); o.u('streak', soft((t - 3.8) / .9) * (1 - soft((t - 5.4) / 1.1)));
+              o.u('unit', U); o.u('saber', t > 5.7 && t < 8.9 ? lap(t) + Math.max(0, t - 8.1) * 5 : 0); o.u('trail', mix(9, 1.5, unit((lap(t) - lap(t - .02)) / .06)));
+              o.u('cling', soft((t - 8.08) / .14) * (1 - soft((t - 8.26) / .8))); });
+            requestAnimationFrame(draw);
+          })(t0);
+          return true;
+        }
+        if (reduce) go(false);
+        else {
+          // tulisan ikut dilacak, jadi tunggu font Inter sebentar (HP memakai font sistem, tanpa tautan ini)
+          var start = function () {
+            var l = document.querySelector('link[href*="family=Inter"]'), f = function () { document.fonts.load('700 40px Inter').then(function () { go(true); }, function () { go(true); }); };
+            if (!l || !document.fonts) return go(true); if (l.sheet) f(); else l.onload = f; setTimeout(function () { go(true); }, 700);
+          };
+          pic.onload = start; pic.onerror = function () { // tanpa izin baca warna: tampilkan logo diam
+            pic.onload = null; pic.onerror = function () { pic.remove(); }; pic.removeAttribute('crossorigin'); pic.src = pic.src.replace('h_320', 'h_160'); go(false);
+          };
+          if (pic.complete) { if (pic.naturalWidth) start(); else pic.onerror(); } // selesai/gagal sebelum skrip ini jalan
+          setTimeout(function () { go(false); }, 2500); // logo lambat dimuat: lanjut tanpa animasi cahaya
+        }
         el.addEventListener('click', close);
-        setTimeout(close, 10000); // pengaman bila JS aplikasi gagal dimuat
+        setTimeout(close, 16000); // pengaman bila JS aplikasi gagal dimuat
       })();
     </script>
     <div id="root"></div>
