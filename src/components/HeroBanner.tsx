@@ -82,7 +82,7 @@ const HeroBanner: React.FC = () => {
 
         <div className="hb-model">
           <div className="hb-zoom">
-            <img src="/hero/model.webp" srcSet="/hero/model-520.webp 520w, /hero/model.webp 710w" sizes="(max-width: 860px) 340px, 450px"
+            <img src="/hero/model.webp" srcSet="/hero/model-520.webp 520w, /hero/model.webp 710w" sizes="(max-width: 860px) 340px, 670px"
               width={710} height={1355} alt={name} decoding="async" {...{ fetchpriority: 'high' }} />
           </div>
         </div>
