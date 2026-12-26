@@ -10,15 +10,15 @@ import {
 } from '../content/derive';
 import type { Experience, Certificate, Reference } from '../content/types';
 import { CvDownloadButton } from '../cv/CvButton';
-import { HeroShapes } from '../components/AmbientParallax';
 import FolioCover from '../components/FolioCover';
+import HeroBanner from '../components/HeroBanner';
 import { downloadUrl } from '../utils/saveFile';
 import { mailLink } from '../utils/mailLink';
 
 const SLIDE_MS = 6500;
 const MAX_BARS = 10;
 
-/* ───────── Header: sapaan + pill persentase + angka besar ───────── */
+/* ───────── Header dasbor: nama + pill persentase (angka besar ada di HeroBanner) ───────── */
 const DashTop: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
@@ -26,15 +26,13 @@ const DashTop: React.FC = () => {
   // tetap lengkap di /pengalaman, tapi tidak mendominasi kesan pertama dashboard.
   const relevant = relevantExp(content.experience);
   const share = categoryShare(relevant, RELEVANT);
-  const years = careerMonths(relevant) / 12;
   const styles = ['dark', 'yellow', 'stripe'];
   const [nameMain, ...deg] = content.profile.name.split(',');
   const nameDeg = deg.join(',').trim();
   return (
     <section className="dash-top parallax-hero">
-      <HeroShapes />
       <div style={{ minWidth: 0 }}>
-        <h1 className="h-hero">{nameMain}{nameDeg && <span className="hero-deg">{nameDeg}</span>}</h1>
+        <h2 className="h-hero">{nameMain}{nameDeg && <span className="hero-deg">{nameDeg}</span>}</h2>
         <p className="hero-sub">{pick(content.profile.title, lang)} · {content.profile.location.split(',')[0]}</p>
         <div className="xs faint mt-24">{t('Komposisi pengalaman profesional', 'Professional experience mix')}</div>
         <div className="dash-pills mt-8" style={{ '--cols': share.map(s => `${Math.max(2, Math.round(s.pct / 7))}fr`).join(' ') }}>
@@ -53,21 +51,6 @@ const DashTop: React.FC = () => {
             <a className="pill white sm" href={`https://linkedin.com/in/${content.profile.socials.linkedin}`} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={15} />LinkedIn</a>
           )}
         </div>
-      <div className="dash-stats">
-        {[
-          { icon: 'briefcase', v: years, d: 1, l: t('Tahun profesional', 'Professional years') },
-          { icon: 'users', v: relevant.length, d: 0, l: t('Posisi', 'Positions') },
-          { icon: 'award', v: content.certificates.length, d: 0, l: t('Sertifikat', 'Certificates') },
-        ].map(s => (
-          <div key={s.l} className="row gap-8" style={{ alignItems: 'flex-end' }}>
-            <div className="stack gap-4" style={{ paddingBottom: 6 }}>
-              <span className="icon-btn sm" style={{ width: 26, height: 26, flexBasis: 26 }}><Icon name={s.icon} size={13} /></span>
-              <span className="xs muted" style={{ whiteSpace: 'nowrap' }}>{s.l}</span>
-            </div>
-            <span className="num-xl"><CountUp to={s.v} decimals={s.d} /></span>
-          </div>
-        ))}
-      </div>
       </div>
     </section>
   );
@@ -80,11 +63,11 @@ const PhotoCard: React.FC = () => {
   const p = content.profile;
   return (
     <Link to="/profil" className="card photo-card hoverable b-photo" style={{ textDecoration: 'none' }}>
-      {/* HP maks. 540 px (layar DPR tinggi tidak perlu 900 px untuk kartu ini) — sama persis dengan preload di index.html */}
+      {/* HP maks. 540 px (layar DPR tinggi tidak perlu 900 px untuk kartu ini) */}
       <picture>
         <source media="(max-width: 680px)" srcSet={cldSet(p.photoUrl, [360, 540])} sizes="92vw" />
         <img src={cld(p.photoUrl, 640)} srcSet={cldSet(p.photoUrl, [640, 900])} sizes="(max-width: 1180px) 46vw, 300px"
-          alt={p.name} {...{ fetchpriority: "high" }} decoding="async" width={600} height={760} />
+          alt={p.name} loading="lazy" decoding="async" width={600} height={760} />
       </picture>
       <div className="meta">
         <div style={{ minWidth: 0 }}>
@@ -632,6 +615,7 @@ const Home: React.FC = () => {
 
   return (
     <main id="main" tabIndex={-1} className="shell page-in">
+      <HeroBanner />
       <div className="frame">
         <DashTop />
         <div className="bento">

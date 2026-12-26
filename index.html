@@ -33,9 +33,8 @@
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <!-- logo navbar = elemen LCP (Lighthouse) -->
     <link rel="preload" as="image" href="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_56/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png" imagesrcset="https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_56/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png 2x, https://res.cloudinary.com/dl4pyan8v/image/upload/c_crop,x_15,y_245,w_860,h_410/e_trim/f_auto,q_auto,h_84/v1793385513/1EF88D88-4DEB-4541-A073-0ED603FFF1CA_hyknub.png 3x" fetchpriority="high" />
-    <!-- Foto profil = elemen LCP dashboard -->
-    <link rel="preload" as="image" media="(max-width: 680px)" href="https://res.cloudinary.com/dl4pyan8v/image/upload/f_auto,q_auto,w_540/v1783866519/Mahfudfebry_casual_oj8r1d.png" imagesrcset="https://res.cloudinary.com/dl4pyan8v/image/upload/f_auto,q_auto,w_360/v1783866519/Mahfudfebry_casual_oj8r1d.png 360w, https://res.cloudinary.com/dl4pyan8v/image/upload/f_auto,q_auto,w_540/v1783866519/Mahfudfebry_casual_oj8r1d.png 540w" imagesizes="92vw" fetchpriority="high" />
-    <link rel="preload" as="image" media="(min-width: 681px)" href="https://res.cloudinary.com/dl4pyan8v/image/upload/f_auto,q_auto,w_640/v1783866519/Mahfudfebry_casual_oj8r1d.png" imagesrcset="https://res.cloudinary.com/dl4pyan8v/image/upload/f_auto,q_auto,w_640/v1783866519/Mahfudfebry_casual_oj8r1d.png 640w, https://res.cloudinary.com/dl4pyan8v/image/upload/f_auto,q_auto,w_900/v1783866519/Mahfudfebry_casual_oj8r1d.png 900w" imagesizes="(max-width: 1180px) 46vw, 300px" fetchpriority="high" />
+    <!-- Model hero banner = elemen LCP Beranda -->
+    <link rel="preload" as="image" href="/hero/model.webp" imagesrcset="/hero/model-520.webp 520w, /hero/model.webp 710w" imagesizes="(max-width: 860px) 340px, 450px" fetchpriority="high" />
     <!-- Satu font variabel saja (Inter 300–600), tidak render-blocking -->
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" /></noscript>
 
@@ -111,12 +110,12 @@
       #intro .prog{position:absolute;left:50%;bottom:clamp(36px,7vh,60px);width:min(220px,54vw);height:2px;margin-left:calc(min(220px,54vw) / -2);background:rgba(158,230,242,.12);border-radius:2px;overflow:hidden;opacity:0;animation:hkIn .6s ease .4s forwards}
       #intro .prog b{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold),var(--cy));transform:scaleX(0);transform-origin:0 50%;animation:draw 5.2s cubic-bezier(.4,0,.2,1) .2s forwards}
       #intro .seam{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,var(--gold),transparent);opacity:0;pointer-events:none}
-      /* keluar: tirai terbelah kiri-kanan, kilat emas di sambungan */
-      #intro.out .pane.l{transform:translateX(-101%)}#intro.out .pane.r{transform:translateX(101%)}
-      #intro.out .seam{animation:seam .7s ease forwards}
-      #intro.out .stage{transform:scale(1.08);opacity:0}
+      /* keluar: isi melebur (blur + membesar), layar terisi gradasi emas yang sama dengan latar hero, lalu larut diagonal */
+      #intro.out{pointer-events:none;-webkit-mask-image:linear-gradient(128deg,transparent 0%,transparent 33%,#000 66%,#000 100%);mask-image:linear-gradient(128deg,transparent 0%,transparent 33%,#000 66%,#000 100%);-webkit-mask-size:300% 300%;mask-size:300% 300%;-webkit-mask-position:100% 100%;mask-position:100% 100%;animation:melt 1.15s cubic-bezier(.45,0,.3,1) .5s forwards}
+      #intro .seam{inset:0;left:0;width:auto;margin:0;background:linear-gradient(128deg,#4A3610 0%,#A87A17 34%,#E3B536 66%,#FFDC74 100%)}
+      #intro.out .seam{animation:flood .75s cubic-bezier(.4,0,.2,1) forwards}
+      #intro.out .stage{transform:scale(1.14);filter:blur(14px);opacity:0;transition:transform .8s cubic-bezier(.4,0,.2,1),filter .8s ease,opacity .7s ease}
       #intro.out .hud,#intro.out .prog,#intro.out .grid,#intro.out .aur{opacity:0!important;transition:opacity .5s ease}
-      #intro.out{pointer-events:none}
       html.intro-lock,html.intro-lock body{overflow:hidden}
       @keyframes hkIn{to{opacity:1}}
       @keyframes hudIn{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
@@ -133,12 +132,13 @@
       @keyframes draw{to{transform:scaleX(1)}}
       @keyframes nameZoom{to{transform:translateZ(0) scale(var(--z))}}
       @keyframes nameGlint{0%,100%{color:inherit;text-shadow:none}50%{color:#FFF4C8;text-shadow:0 0 14px rgba(244,213,138,.7)}}
-      @keyframes seam{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+      @keyframes flood{to{opacity:1}}
+      @keyframes melt{to{-webkit-mask-position:0 0;mask-position:0 0}}
       @keyframes gridPan{to{transform:translate(44px,44px)}}
       @keyframes float1{0%{transform:rotate(-14deg) translate(-6%,0) scaleY(1)}50%{transform:rotate(-10deg) translate(2%,4vh) scaleY(1.25)}100%{transform:rotate(-16deg) translate(8%,-2vh) scaleY(.9)}}
       @keyframes float2{0%{transform:rotate(10deg) translate(6%,0) scaleY(1)}50%{transform:rotate(6deg) translate(-3%,-5vh) scaleY(1.3)}100%{transform:rotate(12deg) translate(-8%,2vh) scaleY(.85)}}
       @keyframes float3{0%{transform:rotate(-4deg) translate(0,0)}100%{transform:rotate(3deg) translate(-6%,6vh) scaleY(1.4)}}
-      @media (prefers-reduced-motion:reduce){#intro *,#intro *::before,#intro *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.2s!important}}
+      @media (prefers-reduced-motion:reduce){#intro.out{animation:none;opacity:0;transition:opacity .2s}#intro *,#intro *::before,#intro *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.2s!important}}
     </style>
 
     <script type="application/ld+json">
@@ -241,7 +241,7 @@
         function close() {
           if (done) return; done = true;
           el.classList.add('out'); root.classList.remove('intro-lock');
-          setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); }, 1100);
+          setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); }, reduce ? 250 : 1700); // sama dengan lama animasi melt; hero mulai setelah elemen ini dilepas
         }
         function tryClose() { if (ready && !scheduled) { scheduled = true; setTimeout(close, Math.max(0, MIN - (performance.now() - t0))); } }
         window.__hkIntroDone = function () { ready = true; tryClose(); };
