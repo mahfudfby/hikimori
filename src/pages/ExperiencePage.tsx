@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useContent } from '../content/ContentContext';
 import { useLang } from '../contexts/LanguageContext';
-import { Icon, PageHero, Reveal, useTitle, useHashTarget, Logo, Staged, Modal } from '../components/ui';
+import { Icon, PageHero, Reveal, useTitle, useHashTarget, Logo, Staged, Modal, cld } from '../components/ui';
 import { downloadUrl } from '../utils/saveFile';
 import { pick, monthsOf, fmtDuration, fmtPeriod, rangeSep, careerMonths, categoryShare, CATEGORY_LABEL, sortExp, lines, careerGaps, calendarSpanMonths, fmtYM } from '../content/derive';
 import type { Experience, ExpCategory, Reference } from '../content/types';
@@ -17,7 +17,7 @@ const SkkButton: React.FC<{ r: Reference }> = ({ r }) => {
     <button type="button" className="pill sm dark mt-16" onClick={() => setShow(true)}>
       <Icon name="eye" size={13} />{title}
     </button>
-    <Modal open={show} onClose={() => setShow(false)} label={`${title} — ${r.company}`}>
+    <Modal open={show} onClose={() => setShow(false)} label={`${title}, ${r.company}`}>
       {r.imageUrl ? <img src={r.imageUrl} alt={`${title} ${r.company}${r.imageUrl2 ? ` (${t('depan', 'front')})` : ''}`} style={{ width: '100%', borderRadius: 16 }} />
         : <div className="empty">{t('Scan surat belum diunggah.', 'No scan uploaded yet.')}</div>}
       {r.imageUrl2 && <img src={r.imageUrl2} alt={`${title} ${r.company} (${t('belakang', 'back')})`} loading="lazy" style={{ width: '100%', borderRadius: 16, marginTop: 12 }} />}
@@ -78,7 +78,7 @@ const ExpCard: React.FC<{ e: Experience; max: number; on: boolean; skk?: Referen
 const ExperiencePage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Pengalaman', 'Experience')} — ${content.profile.name}`);
+  useTitle(`${t('Pengalaman', 'Experience')} | ${content.profile.name}`);
   const [params, setParams] = useSearchParams();
   const k = (params.get('k') || 'all') as ExpCategory | 'all';
   const hash = useHashTarget();
@@ -175,7 +175,7 @@ const ExperiencePage: React.FC = () => {
               <div className="task-list mt-16">
                 {[...all].sort((a, b) => monthsOf(b.start, b.end) - monthsOf(a.start, a.end)).slice(0, 4).map(e => (
                   <a key={e.id} className="task" href={`#${e.id}`}>
-                    <span className="ico"><Icon name="briefcase" /></span>
+                    <span className="ico">{e.logoUrl ? <img src={cld(e.logoUrl, 96)} alt="" className="ico-logo" loading="lazy" decoding="async" /> : <Icon name="briefcase" />}</span>
                     <span className="grow"><span className="t" style={{ display: 'block' }}>{pick(e.position, lang)}</span><span className="s">{e.company}</span></span>
                     <span className="chip yellow">{fmtDuration(monthsOf(e.start, e.end), lang, true)}</span>
                   </a>

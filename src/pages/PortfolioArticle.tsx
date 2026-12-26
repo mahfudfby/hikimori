@@ -20,7 +20,7 @@ const PortfolioArticle: React.FC = () => {
   const { t, lang } = useLang();
   const p = content.profile;
   const post = items.find(i => (i.slug && i.slug === id) || i.id === id);
-  useTitle(`${post?.seoTitle || post?.title || t('Portofolio', 'Portfolio')} — ${p.name}`);
+  useTitle(`${post?.seoTitle || post?.title || t('Portofolio', 'Portfolio')} | ${p.name}`);
   // SEO: deskripsi & kata kunci halaman artikel, dikembalikan saat keluar
   useEffect(() => {
     if (!post) return;
@@ -70,7 +70,7 @@ const PortfolioArticle: React.FC = () => {
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/portofolio/${shareSlug}`
     : `https://hikimori.web.id/portofolio/${shareSlug}`;
-  const shareTitle = `${post.title} — ${p.name}`;
+  const shareTitle = `${post.title} | ${p.name}`;
 
   const copyLink = async () => {
     try {

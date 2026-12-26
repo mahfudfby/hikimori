@@ -8,7 +8,7 @@ import { useContent } from '../content/ContentContext';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { useLang } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { pick, waLink } from '../content/derive';
+import { fmtPeriod, pick, waLink } from '../content/derive';
 import { mailLink } from '../utils/mailLink';
 import { NAV } from './Layout';
 
@@ -110,7 +110,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose })
         category: 'exp',
         categoryLabel: t('Pengalaman Kerja', 'Work Experience'),
         title: pick(exp.position, lang) || exp.company,
-        subtitle: `${exp.company} (${exp.start || ''} — ${exp.end || t('Sekarang', 'Present')})`,
+        subtitle: `${exp.company} (${fmtPeriod(exp.start, exp.end, lang)})`,
         icon: 'briefcase',
         perform: () => navigate('/pengalaman'),
       });

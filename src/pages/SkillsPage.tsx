@@ -8,7 +8,7 @@ import { pick } from '../content/derive';
 const SkillsPage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Keahlian', 'Skills')} — ${content.profile.name}`);
+  useTitle(`${t('Keahlian', 'Skills')} | ${content.profile.name}`);
   const [open, setOpen] = useState<string | null>(null);
   const [f, setF] = useState<'all' | 'hard' | 'soft'>('all');
   const skills = [...content.skills].sort((a, b) => b.level - a.level);

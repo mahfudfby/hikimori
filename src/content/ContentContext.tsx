@@ -3,11 +3,12 @@
 //   1. tampil instan dari cache localStorage (atau default bawaan),
 //   2. lalu berlangganan real-time ke Firestore `siteContent/main`.
 // CMS (/admin) menyimpan ke dokumen yang sama lewat saveContent().
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { DEFAULT_CONTENT, SCHEMA_VERSION, PROFILE_TEXT_REV } from './defaults';
 import type { SiteContent } from './types';
 import { getDb } from '../config/firebase';
 import { getDocRest } from './firestoreRest';
+import { linkCompanyLogos } from './derive';
 
 const LS_KEY = 'hk_content_v1';
 const DOC = ['siteContent', 'main'] as const;
@@ -66,7 +67,10 @@ const readCache = (): SiteContent => {
 };
 
 interface Ctx {
+  /** untuk tampilan: logo perusahaan yang kosong sudah diisi otomatis */
   content: SiteContent;
+  /** persis seperti yang tersimpan, untuk CMS */
+  saved: SiteContent;
   /** true setelah snapshot Firestore pertama diterima */
   synced: boolean;
   saveContent: (c: SiteContent) => Promise<void>;
@@ -118,7 +122,8 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try { localStorage.setItem(LS_KEY, JSON.stringify(next)); } catch {}
   }, []);
 
-  return <ContentContext.Provider value={{ content, synced, saveContent }}>{children}</ContentContext.Provider>;
+  const linked = useMemo(() => linkCompanyLogos(content), [content]);
+  return <ContentContext.Provider value={{ content: linked, saved: content, synced, saveContent }}>{children}</ContentContext.Provider>;
 };
 
 export const useContent = () => {

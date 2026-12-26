@@ -11,7 +11,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { Icon } from '../components/ui';
 import { saveFile } from '../utils/saveFile';
 import LogoMark from '../components/LogoMark';
-import { pick, monthsOf, fmtDuration, CATEGORY_LABEL } from '../content/derive';
+import { pick, monthsOf, fmtDuration, CATEGORY_LABEL, syncCompanyLogo } from '../content/derive';
 import type { SiteContent, Experience, Certificate, Skill, Service, Education, JourneyStep, Organization, Reference, Tool, ProcessStep, Achievement, Award } from '../content/types';
 import { Text, Select, Toggle, BiField, BiLines, BiPoints, BiBulletText, Tags, ImageInput, ListEditor, Grid, Section, EditPageActions, uid } from './fields';
 import PortfolioAdmin from './PortfolioAdmin';
@@ -36,7 +36,7 @@ const SECTIONS = [
 type SKey = typeof SECTIONS[number]['k'];
 
 const AdminPanel: React.FC = () => {
-  const { content, saveContent, synced } = useContent();
+  const { saved: content, saveContent, synced } = useContent();
   const { logout, user } = useAuth();
   const { mode, toggle } = useTheme();
   const nav = useNavigate();
@@ -54,7 +54,7 @@ const AdminPanel: React.FC = () => {
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(content), [draft, content]);
 
   useEffect(() => { sessionStorage.setItem('hk_cms_sec', sec); window.scrollTo({ top: 0 }); }, [sec]);
-  useEffect(() => { document.title = 'CMS — Hikimori'; }, []);
+  useEffect(() => { document.title = 'CMS | Hikimori'; }, []);
   // Draft otomatis tersimpan di browser (aman kalau tab tertutup)
   useEffect(() => {
     const id = setTimeout(() => { try { dirty ? localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)) : localStorage.removeItem(DRAFT_KEY); } catch {} }, 400);
@@ -90,7 +90,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
       toast.success('Tersimpan & dipublikasikan ✓');
     } catch (raw) { const e = asErr(raw);
       const msg = String(e?.code || e?.message || e);
-      toast.error(msg.includes('permission') ? 'Ditolak Firestore — cek Firestore Rules (lihat README) & pastikan login.' : 'Gagal menyimpan: ' + msg, { duration: 6000 });
+      toast.error(msg.includes('permission') ? 'Ditolak Firestore, cek Firestore Rules (lihat README) & pastikan login.' : 'Gagal menyimpan: ' + msg, { duration: 6000 });
     } finally { setSaving(false); }
   };
   const discard = () => { if (window.confirm('Buang semua perubahan yang belum dipublikasikan?')) { touched.current = false; setDraftRaw(content); setRev(r => r + 1); localStorage.removeItem(DRAFT_KEY); } };
@@ -123,7 +123,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
             <ol className="bullets" style={{ paddingLeft: 0 }}>
               <li>Pilih menu di kiri (mis. <b>Pengalaman</b>) lalu klik item untuk membukanya.</li>
               <li>Ubah teks Indonesia & English, upload gambar, atau tambah/hapus/urutkan item. Draft otomatis tersimpan di browser.</li>
-              <li>Tekan <b>Publikasikan</b> di atas — perubahan langsung tampil untuk semua pengunjung.</li>
+              <li>Tekan <b>Publikasikan</b> di atas, perubahan langsung tampil untuk semua pengunjung.</li>
             </ol>
           </Section>
         </>);
@@ -143,13 +143,13 @@ Tetap publikasikan dan TIMPA versi tersebut?
           </Grid>
           <Grid>
             <ImageInput label="Foto profil" value={p.photoUrl} onChange={v => setP({ photoUrl: v })} />
-            <ImageInput label="Logo gambar (cadangan — logo situs, ikon tab & gambar bagikan link diatur di kode)" value={p.logoUrl} onChange={v => setP({ logoUrl: v })} />
+            <ImageInput label="Logo gambar (cadangan; logo situs, ikon tab & gambar bagikan link diatur di kode)" value={p.logoUrl} onChange={v => setP({ logoUrl: v })} />
           </Grid>
           <Toggle label="Tampilkan status “Terbuka untuk peluang kerja”" value={p.openToWork} onChange={v => setP({ openToWork: v })} />
-          <Toggle label="Tampilkan tanggal lahir, usia & jenis kelamin ke publik (disarankan: mati — cegah bias usia & lindungi data pribadi)" value={p.showBirthDate} onChange={v => setP({ showBirthDate: v })} />
+          <Toggle label="Tampilkan tanggal lahir, usia & jenis kelamin ke publik (disarankan: mati, untuk cegah bias usia & lindungi data pribadi)" value={p.showBirthDate} onChange={v => setP({ showBirthDate: v })} />
           <Toggle label="Kartu dashboard: tampilkan bar Usia (mati = kartu Pernah Menangani)" value={p.showAgeCard} onChange={v => setP({ showAgeCard: v })} />
         </Section>
-        <Section title="Pernah Menangani" desc="Angka-angka yang menjual — tampil bergulir di kartu Pernah Menangani di dashboard dan di halaman /profil. Isi angka singkat (mis. 121, -50%, 4j → <1j).">
+        <Section title="Pernah Menangani" desc="Angka-angka yang menjual, tampil bergulir di kartu Pernah Menangani di dashboard dan di halaman /profil. Isi angka singkat (mis. 121, -50%, 4j → <1j).">
           <ListEditor<Achievement> items={draft.achievements} page="Pernah Menangani" onChange={v => set('achievements', v)} addLabel="Tambah data"
             create={() => ({ id: uid('a'), value: '', label: eb() })}
             title={a => <>{a.value} <span className="faint">· {pick(a.label, 'id')}</span></>}
@@ -204,7 +204,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
       case 'exp': return (
         <Section title="Pengalaman kerja" desc="Tampil di grafik Progress & slideshow Deskripsi Kerja (dashboard) dan /pengalaman. Baris diawali “•” = bullet."
           actions={<button className="pill sm" onClick={() => set('experience', [...draft.experience].sort((a, b) => (b.start || '').localeCompare(a.start || '')))}>Urutkan terbaru</button>}>
-          <ListEditor<Experience> items={draft.experience} page="Pengalaman kerja" onChange={v => set('experience', v)} addLabel="Tambah pengalaman"
+          <ListEditor<Experience> items={draft.experience} page="Pengalaman kerja" onChange={v => setDraft(d => ({ ...d, experience: syncCompanyLogo(d.experience, v) }))} addLabel="Tambah pengalaman"
             create={() => ({ id: uid('e'), position: eb(), company: '', industry: eb(), location: '', start: '', end: '', type: 'Full-time', category: 'other', logoUrl: '', tags: [], desc: eb() })}
             title={e => <>{pick(e.position, 'id')} <span className="faint">· {e.company} · {fmtDuration(monthsOf(e.start, e.end), 'id', true)}</span></>}
             render={(e, up) => (<>
@@ -220,9 +220,9 @@ Tetap publikasikan dan TIMPA versi tersebut?
                 <Select label="Tipe" value={e.type} onChange={v => up({ type: v })} options={['Full-time', 'Part-time', 'Contract', 'Freelance', 'Internship'].map(x => ({ value: x, label: x }))} />
                 <Select label="Kategori" value={e.category} onChange={v => up({ category: v as Experience['category'] })} options={(Object.keys(CATEGORY_LABEL) as Experience['category'][]).map(k => ({ value: k, label: CATEGORY_LABEL[k].id }))} />
               </Grid>
-              <ImageInput label="Logo perusahaan" value={e.logoUrl} onChange={v => up({ logoUrl: v })} />
+              <ImageInput label="Logo perusahaan (cukup sekali, otomatis dipakai semua data perusahaan ini)" value={e.logoUrl} onChange={v => up({ logoUrl: v })} />
               <Select label="Surat Keterangan Kerja" value={e.refId || ''} onChange={v => up({ refId: v })}
-                options={[{ value: '', label: '— Tidak ada —' }, ...draft.references.map(r => ({ value: r.id, label: `${r.company} — ${pick(r.note, 'id')}` }))]} />
+                options={[{ value: '', label: 'Tidak ada' }, ...draft.references.map(r => ({ value: r.id, label: `${r.company} · ${pick(r.note, 'id')}` }))]} />
               <Tags label="Tag / kata kunci" value={e.tags} onChange={v => up({ tags: v })} />
               <BiBulletText label="Deskripsi pekerjaan" value={e.desc} onChange={v => up({ desc: v })} addLabel="Tambah poin deskripsi" hint="Satu tugas per poin. Tanda • ditambahkan otomatis." />
             </>)} />
@@ -237,7 +237,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
         <Section title="Riwayat pendidikan" desc="Item pertama tampil di kartu Pendidikan dashboard.">
           <ListEditor<Education> items={draft.education.items} page="Pendidikan" onChange={v => set('education', { ...draft.education, items: v })} addLabel="Tambah pendidikan"
             create={() => ({ id: uid('ed'), level: eb(), school: '', major: eb(), location: '', start: '', end: '', gpa: '', logoUrl: '', note: eb(), story: eb(), thesis: eb(), courses: [], highlights: [] })}
-            title={e => `${pick(e.level, 'id')} ${pick(e.major, 'id')} — ${e.school}`}
+            title={e => `${pick(e.level, 'id')} ${pick(e.major, 'id')} · ${e.school}`}
             render={(e, up) => (<>
               <Grid><BiField label="Jenjang" value={e.level} onChange={v => up({ level: v })} /><BiField label="Program studi" value={e.major} onChange={v => up({ major: v })} /></Grid>
               <Grid><Text label="Nama kampus / sekolah" value={e.school} onChange={v => up({ school: v })} /><Text label="Lokasi" value={e.location} onChange={v => up({ location: v })} /></Grid>
@@ -267,7 +267,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
         <Section title="Organisasi" desc="Tampil di /profil dan /pendidikan.">
           <ListEditor<Organization> items={draft.organizations} page="Organisasi" onChange={v => set('organizations', v)} addLabel="Tambah organisasi"
             create={() => ({ id: uid('o'), name: eb(), role: eb(), period: '', points: [] })}
-            title={o => `${pick(o.role, 'id')} — ${pick(o.name, 'id')}`}
+            title={o => `${pick(o.role, 'id')} · ${pick(o.name, 'id')}`}
             render={(o, up) => (<>
               <BiField label="Nama organisasi" value={o.name} onChange={v => up({ name: v })} />
               <Grid><BiField label="Jabatan" value={o.role} onChange={v => up({ role: v })} /><Text label="Periode" value={o.period} onChange={v => up({ period: v })} /></Grid>
@@ -300,7 +300,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
       );
 
       case 'skill': return (<>
-        <Section title="Keahlian" desc="Level 0–100 menentukan urutan & panjang bar. 4 teratas tiap kategori tampil di kartu Summary dashboard.">
+        <Section title="Keahlian" desc="Level 0 sampai 100 menentukan urutan & panjang bar. 4 teratas tiap kategori tampil di kartu Summary dashboard.">
           <ListEditor<Skill> items={draft.skills} onChange={v => set('skills', v)} addLabel="Tambah keahlian"
             create={() => ({ id: uid('s'), name: eb(), category: 'hard', level: 80, desc: eb() })}
             title={s => <>{pick(s.name, 'id')} <span className="faint">· {s.category} · {s.level}%</span></>}
@@ -351,12 +351,12 @@ Tetap publikasikan dan TIMPA versi tersebut?
         <Section title="Referensi & surat keterangan kerja" desc="Tampil sebagai kartu “Surat Pengalaman Kerja” di dashboard. Upload scan surat agar bisa dilihat pengunjung.">
           <ListEditor<Reference> items={draft.references} page="Referensi / SKK" onChange={v => set('references', v)} addLabel="Tambah referensi"
             create={() => ({ id: uid('r'), name: '', role: eb(), company: '', note: eb() })}
-            title={r => `${r.name} — ${r.company}`}
+            title={r => `${r.name} · ${r.company}`}
             render={(r, up) => (<>
               <Grid><Text label="Nama" value={r.name} onChange={v => up({ name: v })} /><Text label="Perusahaan" value={r.company} onChange={v => up({ company: v })} /></Grid>
               <BiField label="Jabatan" value={r.role} onChange={v => up({ role: v })} />
               <BiField label="Catatan / nomor surat" value={r.note} onChange={v => up({ note: v })} />
-              <ImageInput label="Logo perusahaan penerbit surat (opsional)" value={r.issuerLogo || ''} onChange={v => up({ issuerLogo: v })} />
+              <ImageInput label="Logo perusahaan penerbit surat (kosong = ikut logo di Pengalaman)" value={r.issuerLogo || ''} onChange={v => up({ issuerLogo: v })} />
               <ImageInput label="Scan surat keterangan kerja (halaman depan)" value={r.imageUrl || ''} onChange={v => up({ imageUrl: v })} />
               <ImageInput label="Halaman belakang / lampiran (opsional)" value={r.imageUrl2 || ''} onChange={v => up({ imageUrl2: v })} />
             </>)} />
@@ -383,7 +383,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
                   if (Array.isArray(portfolio) && portfolio.length && window.confirm(`Backup berisi ${portfolio.length} proyek portofolio. Pulihkan sekarang? Proyek dengan id yang sama akan ditimpa dan langsung live.`)) {
                     await restorePortfolio(portfolio); toast.success(`${portfolio.length} proyek portofolio dipulihkan`);
                   }
-                  setDraft(mergeContent(data)); setRev(r => r + 1);toast.success('Backup dimuat ke draft — tekan Publikasikan untuk menyimpan'); }
+                  setDraft(mergeContent(data)); setRev(r => r + 1);toast.success('Backup dimuat ke draft, tekan Publikasikan untuk menyimpan'); }
                 catch (raw) { const err = asErr(raw); toast.error(err instanceof SyntaxError ? 'File tidak valid' : `Gagal memulihkan: ${err?.message || err}`); }
                 e.target.value = '';
               }} />
@@ -407,7 +407,7 @@ Tetap publikasikan dan TIMPA versi tersebut?
               <div key={h.id} className="cms-item row between gap-8" style={{ padding: '8px 12px' }}>
                 <span className="small">{new Date(h.savedAt).toLocaleString('id-ID')}</span>
                 <button className="pill sm" onClick={() => {
-                  if (window.confirm('Muat versi ini ke draft? Perubahan draft saat ini akan diganti.')) { setDraft(mergeContent(h.value)); setRev(r => r + 1); toast.success('Versi dimuat ke draft — tekan Publikasikan untuk menerapkan'); }
+                  if (window.confirm('Muat versi ini ke draft? Perubahan draft saat ini akan diganti.')) { setDraft(mergeContent(h.value)); setRev(r => r + 1); toast.success('Versi dimuat ke draft, tekan Publikasikan untuk menerapkan'); }
                 }}>Pulihkan</button>
               </div>
             )))}

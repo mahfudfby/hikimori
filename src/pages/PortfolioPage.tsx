@@ -11,7 +11,7 @@ const PortfolioPage: React.FC = () => {
   const { items, loading, error } = usePortfolio();
   const { content } = useContent();
   const { t } = useLang();
-  useTitle(`${t('Portofolio', 'Portfolio')} — ${content.profile.name}`);
+  useTitle(`${t('Portofolio', 'Portfolio')} | ${content.profile.name}`);
   const [cat, setCat] = useState('all');
   const cats = useMemo(() => Array.from(new Set(items.map(i => i.category).filter(Boolean))), [items]);
   const list = (cat === 'all' ? items : items.filter(i => i.category === cat)).slice().sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
@@ -43,7 +43,7 @@ const PortfolioPage: React.FC = () => {
                 <Link to={`/portofolio/${p.slug || p.id}`} className={`card hoverable stack ${p.featured ? 'dark' : ''}`} style={{ width: '100%', textAlign: 'left', height: '100%', color: 'inherit', textDecoration: 'none' }}>
                   <FolioCover item={p} className="thumb" alt={p.title} />
                   <div className="row between gap-8 mt-16">
-                    <span className={`chip ${p.featured ? 'yellow' : ''}`}>{p.category || '—'}</span>
+                    {p.category ? <span className={`chip ${p.featured ? 'yellow' : ''}`}>{p.category}</span> : <span />}
                     <span className="xs muted">{p.year}</span>
                   </div>
                   <h2 className="h-card mt-8">{p.title}</h2>

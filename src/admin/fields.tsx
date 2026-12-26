@@ -150,7 +150,7 @@ export const ImageInput: React.FC<{ label: string; value: string; onChange: (v: 
       onChange(url);
       toast.success('Gambar terunggah');
     } catch {
-      toast.error('Upload gagal — cek koneksi / preset Cloudinary');
+      toast.error('Upload gagal, cek koneksi / preset Cloudinary');
     } finally {
       setBusy(false);
     }

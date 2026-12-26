@@ -9,7 +9,7 @@ import { pick, waLink } from '../content/derive';
 const ServicesPage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Layanan', 'Services')} — ${content.profile.name}`);
+  useTitle(`${t('Layanan', 'Services')} | ${content.profile.name}`);
   return (
     <main id="main" tabIndex={-1} className="shell page-in">
       <div className="frame">

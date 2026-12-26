@@ -35,7 +35,7 @@ const Units: React.FC<{ units?: Certificate['units']; dark?: boolean }> = ({ uni
 const CertificatesPage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Sertifikat', 'Certificates')} — ${content.profile.name}`);
+  useTitle(`${t('Sertifikat', 'Certificates')} | ${content.profile.name}`);
   const hash = useHashTarget();
   const [f, setF] = useState<CertCategory | 'all'>('all');
   const [view, setView] = useState<Certificate | null>(null);

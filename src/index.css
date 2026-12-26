@@ -1225,6 +1225,7 @@ textarea.input { resize: vertical; overflow: hidden; min-height: 2.6em; }
 @media (hover: hover) and (pointer: fine) { .ach-roll .ach-item:hover { background: var(--surface-solid); translate: 4px 0; } }
 .ach-job { display: flex; flex-direction: column; align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface-solid); font-size: .68rem; line-height: 1.35; color: var(--text-2); }
 .ach-job b { font-weight: 600; color: var(--text); }
+.co-logo { display: inline-block; width: 16px; height: 16px; margin-right: 5px; vertical-align: -4px; border-radius: 4px; object-fit: contain; padding: 1px; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .ach-roll { -webkit-mask-image: none; mask-image: none; } .ach-dup { display: none; } }
 
 /* CMS di ponsel: bar aksi ringkas, tidak transparan (isi form tidak tembus), tombol satu baris penuh */
@@ -1647,7 +1648,7 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
    Masuk: keyframes memakai `translate`. Keluar saat scroll: `transform` dari --p. Dua properti terpisah supaya tidak bentrok. */
 .hb-wrap { height: calc(var(--hb-h) + 34vh); --hb-h: clamp(520px, calc(100svh - 104px), 700px); margin: 6px 0 -18px; }
 .hb {
-  --p: 0; --mx: 0; --my: 0;
+  --p: 0;
   --hb-ink: #FFFFFF; --hb-dim: rgba(255, 255, 255, .72); --hb-glass: rgba(255, 255, 255, .09); --hb-edge: rgba(255, 255, 255, .22); --hb-dark: #15130E;
   position: sticky; top: 76px; height: var(--hb-h); overflow: hidden; isolation: isolate; container-type: size;
   border-radius: clamp(22px, 3vw, 40px); color: var(--hb-ink);
@@ -1673,17 +1674,22 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
 :root[data-theme='light'] .hb-scene { background: linear-gradient(128deg, #F4CB4D 0%, #F2C23A 50%, #E9B22A 100%); }
 :root[data-theme='light'] .hb-shade { background: linear-gradient(118deg, #FFFDF6 0%, #FFF7DF 34%, #FBE7AC 54%, rgba(247, 214, 110, .6) 72%, transparent 100%); }
 
-.hb-tower { position: absolute; z-index: 1; right: 0; bottom: 0; width: 30cqw; height: 78cqh; transform: translate3d(calc(var(--p) * 60% + var(--mx) * 14px), 0, 0); opacity: calc(.6 - var(--p) * .8); }
+.hb-tower { position: absolute; z-index: 1; right: 0; bottom: 0; width: 30cqw; height: 78cqh; transform: translate3d(calc(var(--p) * 60%), 0, 0); opacity: calc(.6 - var(--p) * .8); }
 .hb-tower svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .hb-tower .slab { fill: #7A5610; } .hb-tower .glass { fill: #B98718; opacity: .55; } .hb-tower .mull { stroke: #5E420C; stroke-width: 1.6; opacity: .6; }
 
 /* Model: tenggelam ke bawah tepi banner */
-.hb-model { position: absolute; z-index: 2; right: 11cqw; top: 7cqh; height: 122cqh; aspect-ratio: 710 / 1355; perspective: 900px; transform: translate3d(0, calc(var(--p) * 100cqh), 0); pointer-events: none; will-change: transform; }
-.hb-tilt { height: 100%; transform-origin: 50% 70%; transform: translate3d(calc(var(--mx) * -18px), calc(var(--my) * -10px), 0) rotateY(calc(var(--mx) * 7deg)) rotateX(calc(var(--my) * -3deg)); transition: transform .5s var(--ease-out); }
+.hb-model { position: absolute; z-index: 2; right: 11cqw; top: 7cqh; height: 122cqh; aspect-ratio: 710 / 1355; transform: translate3d(0, calc(var(--p) * 100cqh), 0); pointer-events: none; will-change: transform; }
+/* Disentuh kursor (HP: diketuk): maju mendekat berpusat di kepala, lalu turun sampai tinggal setengah badan (area sentuh tetap, jadi tidak berkedip di tepi) */
+.hb-zoom { --z: 1.5; --zy: 7cqh; height: 100%; pointer-events: auto; }
+.hb-zoom img { pointer-events: none; transform-origin: 44% 14%; transition: scale 1.1s cubic-bezier(.45, 0, .2, 1), translate 1.1s cubic-bezier(.45, 0, .2, 1); }
+@media (prefers-reduced-motion: no-preference) {
+  .hb-zoom:hover img { scale: var(--z); translate: 0 var(--zy); transition: scale 1.3s cubic-bezier(.45, 0, .2, 1), translate 1.2s cubic-bezier(.45, 0, .2, 1) .5s; }
+}
 .hb-model img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(20, 13, 0, .35)) drop-shadow(-16px 20px 26px rgba(20, 13, 0, .45)); }
 
 /* Teks: bergerak ke atas */
-.hb-text { position: absolute; z-index: 3; left: clamp(20px, 5cqw, 72px); top: 11cqh; width: 52cqw; transform: translate3d(calc(var(--mx) * 6px), calc(var(--p) * -52cqh), 0); opacity: calc(1 - var(--p) * 1.05); will-change: transform, opacity; }
+.hb-text { position: absolute; z-index: 3; left: clamp(20px, 5cqw, 72px); top: 11cqh; width: 52cqw; transform: translate3d(0, calc(var(--p) * -52cqh), 0); opacity: calc(1 - var(--p) * 1.05); will-change: transform, opacity; }
 .hb-text h1 { margin: 0; font-weight: 300; }
 .hb-hi { display: flex; flex-wrap: wrap; align-items: center; column-gap: .45em; font-size: clamp(.72rem, 1.15cqw, .92rem); letter-spacing: .1em; text-transform: uppercase; color: var(--hb-dim); }
 .hb-hi b { color: var(--hb-ink); font-weight: 600; }
@@ -1706,6 +1712,8 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
 }
 .hb-card .logo-box { width: 100%; height: auto; aspect-ratio: 1; padding: 10%; border: 0; border-radius: 14px; background: #fff; color: #8A6A22; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; }
 .hb-card .logo-box img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 0; border-radius: 0; clip-path: inset(3%); transition: scale .6s var(--ease-out); }
+/* logo Richeese & Grab berlatar warna penuh: tanpa bingkai putih */
+:is(.task .ico .ico-logo, .dur-top .logo-box img, .logo-box img, .issuer-logo, .co-logo):is([src*='logo-richeese'], [src*='logo-grab']) { padding: 0; }
 .hb-card .logo-box:has(img[src*='logo-richeese']) { padding: 0; background: #EA1B21; } .hb-card img[src*='logo-richeese'] { clip-path: none; }
 .hb-card .logo-ico { width: 38%; height: 38%; color: #8A6A22; }
 .hb-cap { display: flex; flex-direction: column; gap: 2px; padding: 8px 4px 3px; line-height: 1.2; }
@@ -1740,11 +1748,14 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
   .hb-stats { margin-top: 2.2cqh; gap: 24px; } .hb-stats dd { font-size: 1.6rem; } .hb-stats dt { font-size: .7rem; }
   .hb-tower { width: 62cqw; height: 58cqh; }
   .hb-model { right: auto; left: 50%; margin-left: calc(82cqh * 710 / 1355 / -2); top: 36cqh; height: 82cqh; transform: translate3d(0, calc(var(--p) * 68cqh), 0); }
+  /* pundak tetap terlihat di antara teks dan kartu; layar pendek: zoom lebih kecil supaya rambut tidak menabrak teks */
+  .hb-zoom { --zy: -2cqh; }
+  @container (max-height: 700px) { .hb-zoom { --z: 1.25; --zy: 1cqh; } }
   .hb-cards { left: 14px; right: 14px; bottom: 14px; gap: 8px; justify-content: center; }
   .hb-card { --q: clamp(0, calc(var(--p) * 2.4 - var(--i) * .14), 1); flex: 1 1 0; width: auto; min-width: 0; max-width: 150px; padding: 5px; border-radius: 16px; background: color-mix(in srgb, var(--hb-dark) 78%, transparent); }
   .hb-card .logo-box { border-radius: 12px; } .hb-cap b { font-size: .7rem; } .hb-cap i { font-size: .64rem; }
 }
-@media (prefers-reduced-motion: reduce) { .hb-wrap { height: var(--hb-h); } .hb { position: relative; top: 0; } .hb-tilt { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-wrap { height: var(--hb-h); } .hb { position: relative; top: 0; } }
 @media print { .hb-wrap { height: auto; } .hb { position: relative; top: 0; } }
 
 /* Ganti tema: tampilan baru memudar masuk pelan di atas yang lama (tanpa kedip gelap di tengah) */
