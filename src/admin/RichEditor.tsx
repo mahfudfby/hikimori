@@ -393,7 +393,7 @@ export const RichEditor: React.FC<{ label: string; value: string; onChange: (v: 
                 {FONTS.map(f => <option key={f} value={f} style={{ fontFamily: f }}>{f}</option>)}
               </select>
               <select className="rte-select rte-size" title="Ukuran huruf (pt)" value={SIZES.includes(Number(st.size)) ? st.size : ''} onChange={e => e.target.value && wrap({ fontSize: `${e.target.value}pt` })}>
-                <option value="">{st.size || '—'}</option>
+                <option value="">{st.size || 'pt'}</option>
                 {SIZES.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
               <Btn title="Perbesar huruf (Ctrl+Shift+>)" onClick={() => step(1)}>{G.grow}</Btn>

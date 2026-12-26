@@ -46,7 +46,7 @@ export const fmtDuration = (months: number, lang: Lang, short = false): string =
   }
   const yl = lang === 'en' ? (y > 1 ? 'Years' : 'Year') : 'Tahun';
   const ml = lang === 'en' ? (m > 1 ? 'Months' : 'Month') : 'Bulan';
-  return [y ? `${y} ${yl}` : '', m ? `${m} ${ml}` : ''].filter(Boolean).join(' ') || '—';
+  return [y ? `${y} ${yl}` : '', m ? `${m} ${ml}` : ''].filter(Boolean).join(' ') || `0 ${ml}`;
 };
 
 /** Total masa kerja tanpa menghitung ganda periode yang tumpang-tindih. */

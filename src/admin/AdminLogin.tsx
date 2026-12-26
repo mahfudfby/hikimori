@@ -22,7 +22,7 @@ const AdminLogin: React.FC = () => {
   const [info, setInfo] = useState('');
   const [needVerify, setNeedVerify] = useState(false);
   const [busy, setBusy] = useState<'' | 'pw' | 'google' | 'reset' | 'verify'>('');
-  useEffect(() => { document.title = 'Login CMS — Hikimori'; }, []);
+  useEffect(() => { document.title = 'Login CMS | Hikimori'; }, []);
   useEffect(() => { try { localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0'); } catch {} }, [remember]);
 
   if (!loading && isAdmin) return <Navigate to={back} replace />;

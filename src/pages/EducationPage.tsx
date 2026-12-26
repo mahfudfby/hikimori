@@ -9,7 +9,7 @@ import { pick, paragraphs, fmtYM, rangeSep } from '../content/derive';
 const EducationPage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Pendidikan', 'Education')} — ${content.profile.name}`);
+  useTitle(`${t('Pendidikan', 'Education')} | ${content.profile.name}`);
   const ed = content.education;
   const main = ed.items[0];
   const period = (s: string, e: string) => [s && (fmtYM(s, lang) || s), e && (fmtYM(e, lang) || e)].filter(Boolean).join(rangeSep(lang));

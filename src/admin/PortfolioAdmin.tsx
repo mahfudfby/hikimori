@@ -741,7 +741,7 @@ const PortfolioAdmin: React.FC = () => {
                   <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.title}</strong>
                 </div>
                 <div className="xs muted">
-                  <span className="chip xs mr-6">{it.category || '—'}</span>
+                  <span className="chip xs mr-6">{it.category || 'Tanpa kategori'}</span>
                   {it.year} {it.client && `· ${it.client}`} · {it.blocks.length} blok
                   {it.slug && <span className="faint"> · /{it.slug}</span>}
                 </div>

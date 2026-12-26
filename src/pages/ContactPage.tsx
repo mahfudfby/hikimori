@@ -11,7 +11,7 @@ import { trackEvent } from '../utils/track';
 const ContactPage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Kontak', 'Contact')} — ${content.profile.name}`);
+  useTitle(`${t('Kontak', 'Contact')} | ${content.profile.name}`);
   const p = content.profile;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

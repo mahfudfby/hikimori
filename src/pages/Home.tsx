@@ -231,10 +231,10 @@ const AgeCard: React.FC = () => {
     <div className="card b-onboard">
       <div className="card-head" style={{ alignItems: 'center' }}>
         <h2 className="h-card">{t('Usia', 'Age')}</h2>
-        <span className="num-lg">{age || '—'}<span style={{ fontSize: '1rem' }}> {t('tahun', 'years')}</span></span>
+        <span className="num-lg">{age || '?'}<span style={{ fontSize: '1rem' }}> {t('tahun', 'years')}</span></span>
       </div>
       <div className="age-labels" style={{ '--split': '1fr' }}>
-        <span>{by || '—'}</span><span style={{ textAlign: 'center' }}>{now}</span><span>∞</span>
+        <span>{by || '?'}</span><span style={{ textAlign: 'center' }}>{now}</span><span>∞</span>
       </div>
       <div className="age-track">
         <div className="age-rest" />
@@ -374,7 +374,7 @@ const BioCard: React.FC = () => {
             </div>
             <Icon name="right" />
           </Link>
-        ) : <span className="xs faint">—</span>}
+        ) : <span className="xs faint">{t('Belum diisi', 'Not set')}</span>}
       </Acc>
       <Acc title={t('Kontak', 'Contact')} open={open === 'contact'} onToggle={() => tog('contact')}>
         <dl className="kv">

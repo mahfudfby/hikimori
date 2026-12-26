@@ -12,7 +12,7 @@ const Profile: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
   const p = content.profile;
-  useTitle(`${t('Profil', 'Profile')} — ${p.name}`);
+  useTitle(`${t('Profil', 'Profile')} | ${p.name}`);
   const s = p.socials;
   const socials = [
     s.linkedin && { label: 'LinkedIn', href: `https://linkedin.com/in/${s.linkedin}` },
@@ -52,10 +52,10 @@ const Profile: React.FC = () => {
               <h2 className="h-sm mb-16">{t('Biodata Pribadi', 'Personal Details')}</h2>
               <dl className="kv">
                 <dt>{t('Nama lengkap', 'Full name')}</dt><dd>{p.name}</dd>
-                <dt>{t('Tempat lahir', 'Birthplace')}</dt><dd>{p.birthPlace || '—'}</dd>
+                <dt>{t('Tempat lahir', 'Birthplace')}</dt><dd>{p.birthPlace || t('Belum diisi', 'Not set')}</dd>
                 {p.showBirthDate && <>
-                  <dt>{t('Tanggal lahir', 'Date of birth')}</dt><dd>{p.birthDate || p.birthYear || '—'}</dd>
-                  <dt>{t('Usia', 'Age')}</dt><dd>{ageOf(p.birthYear, p.birthDate) ? `${ageOf(p.birthYear, p.birthDate)} ${t('tahun', 'years')}` : '—'}</dd>
+                  <dt>{t('Tanggal lahir', 'Date of birth')}</dt><dd>{p.birthDate || p.birthYear || t('Belum diisi', 'Not set')}</dd>
+                  <dt>{t('Usia', 'Age')}</dt><dd>{ageOf(p.birthYear, p.birthDate) ? `${ageOf(p.birthYear, p.birthDate)} ${t('tahun', 'years')}` : t('Belum diisi', 'Not set')}</dd>
                   <dt>{t('Jenis kelamin', 'Gender')}</dt><dd>{pick(p.gender, lang)}</dd>
                 </>}
                 <dt>{t('Kewarganegaraan', 'Nationality')}</dt><dd>{pick(p.nationality, lang)}</dd>

@@ -17,7 +17,7 @@ const SkkButton: React.FC<{ r: Reference }> = ({ r }) => {
     <button type="button" className="pill sm dark mt-16" onClick={() => setShow(true)}>
       <Icon name="eye" size={13} />{title}
     </button>
-    <Modal open={show} onClose={() => setShow(false)} label={`${title} — ${r.company}`}>
+    <Modal open={show} onClose={() => setShow(false)} label={`${title}, ${r.company}`}>
       {r.imageUrl ? <img src={r.imageUrl} alt={`${title} ${r.company}${r.imageUrl2 ? ` (${t('depan', 'front')})` : ''}`} style={{ width: '100%', borderRadius: 16 }} />
         : <div className="empty">{t('Scan surat belum diunggah.', 'No scan uploaded yet.')}</div>}
       {r.imageUrl2 && <img src={r.imageUrl2} alt={`${title} ${r.company} (${t('belakang', 'back')})`} loading="lazy" style={{ width: '100%', borderRadius: 16, marginTop: 12 }} />}
@@ -78,7 +78,7 @@ const ExpCard: React.FC<{ e: Experience; max: number; on: boolean; skk?: Referen
 const ExperiencePage: React.FC = () => {
   const { content } = useContent();
   const { lang, t } = useLang();
-  useTitle(`${t('Pengalaman', 'Experience')} — ${content.profile.name}`);
+  useTitle(`${t('Pengalaman', 'Experience')} | ${content.profile.name}`);
   const [params, setParams] = useSearchParams();
   const k = (params.get('k') || 'all') as ExpCategory | 'all';
   const hash = useHashTarget();

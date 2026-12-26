@@ -29,7 +29,7 @@ async function sendViaResend({ name, email, topic, message }) {
   if (!apiKey) return null;
   const to = process.env.CONTACT_TO_EMAIL || DEFAULT_TO_EMAIL;
   const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM_EMAIL;
-  const subject = `[Portofolio] ${topic || 'Pesan Baru'} — dari ${name}`;
+  const subject = `[Portofolio] ${topic || 'Pesan Baru'} dari ${name}`;
   const text = [
     `Nama: ${name}`,
     email ? `Email: ${email}` : null,

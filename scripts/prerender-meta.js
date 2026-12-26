@@ -50,7 +50,7 @@ const page = (route, meta, extraHead = '') => {
 };
 
 // Remah roti (BreadcrumbList) untuk halaman turunan: Beranda > Bagian > (Artikel)
-const crumbName = t => String(t).split(/ — | \| /)[0].trim();
+const crumbName = t => String(t).split(' | ')[0].trim();
 function breadcrumb(route, meta) {
   const items = [{ name: 'Beranda', item: SITE + '/' }];
   const parts = route.split('/').filter(Boolean);
@@ -84,7 +84,7 @@ function articleMeta(doc) {
     slug,
     lastmod: String(doc.updateTime || '').slice(0, 10),
     meta: {
-      title: `${clip(f.seoTitle || f.title, 70)} — Hikimori`,
+      title: `${clip(f.seoTitle || f.title, 70)} | Hikimori`,
       description: clip(f.seoDesc || f.description || f.subtitle || seo.routes['/portofolio'].description, 200),
       image,
       keywords: (f.keywords || []).join(', '),
@@ -115,7 +115,7 @@ for (const [route, meta] of Object.entries(seo.routes)) {
 
 // 404: tetap memuat aplikasi (menampilkan halaman 404 React) tapi tidak diindeks Google
 fs.writeFileSync(path.join(build, '404.html'), page('/404', {
-  title: 'Halaman tidak ditemukan — Hikimori',
+  title: 'Halaman tidak ditemukan | Hikimori',
   description: 'Halaman yang Anda cari tidak ditemukan.',
 }, '<meta name="robots" content="noindex">'));
 

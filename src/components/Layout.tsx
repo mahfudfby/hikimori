@@ -54,7 +54,7 @@ export const Navbar: React.FC = () => {
       <a className="skip-link" href="#main">{t('Lewati ke konten utama', 'Skip to main content')}</a>
     <header className="nav no-print">
         <div className="shell nav-inner">
-          <Link to="/" className="brand brand-logo" aria-label={`Hikimori — ${content.profile.name}`}>
+          <Link to="/" className="brand brand-logo" aria-label={`Hikimori, ${content.profile.name}`}>
             {/* Ikon HK saja + teks: tagline kecil di logo penuh tidak terbaca di ukuran navbar */}
             <LogoMark height={28} bare variant="mark" priority title="" />
             <span className="brand-name">Hikimori</span>
@@ -89,7 +89,7 @@ export const Navbar: React.FC = () => {
             >
               <Icon name="search" />
             </button>
-            <button className="pill white" onClick={toggleLang} aria-label={`${lang.toUpperCase()} — ${lang === 'en' ? 'ganti ke Bahasa Indonesia' : 'switch to English'}`} title="ID / EN">
+            <button className="pill white" onClick={toggleLang} aria-label={`${lang.toUpperCase()}: ${lang === 'en' ? 'ganti ke Bahasa Indonesia' : 'switch to English'}`} title="ID / EN">
               <Icon name="globe" size={16} />{lang.toUpperCase()}
             </button>
             <button className="icon-btn nav-opt" onClick={toggleTheme} aria-label={mode === 'dark' ? (lang === 'en' ? 'Light mode' : 'Mode terang') : (lang === 'en' ? 'Dark mode' : 'Mode gelap')}>
