@@ -1648,7 +1648,7 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
    Masuk: keyframes memakai `translate`. Keluar saat scroll: `transform` dari --p. Dua properti terpisah supaya tidak bentrok. */
 .hb-wrap { height: calc(var(--hb-h) + 34vh); --hb-h: clamp(520px, calc(100svh - 104px), 700px); margin: 6px 0 -18px; }
 .hb {
-  --p: 0; --mx: 0; --my: 0;
+  --p: 0;
   --hb-ink: #FFFFFF; --hb-dim: rgba(255, 255, 255, .72); --hb-glass: rgba(255, 255, 255, .09); --hb-edge: rgba(255, 255, 255, .22); --hb-dark: #15130E;
   position: sticky; top: 76px; height: var(--hb-h); overflow: hidden; isolation: isolate; container-type: size;
   border-radius: clamp(22px, 3vw, 40px); color: var(--hb-ink);
@@ -1674,17 +1674,20 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
 :root[data-theme='light'] .hb-scene { background: linear-gradient(128deg, #F4CB4D 0%, #F2C23A 50%, #E9B22A 100%); }
 :root[data-theme='light'] .hb-shade { background: linear-gradient(118deg, #FFFDF6 0%, #FFF7DF 34%, #FBE7AC 54%, rgba(247, 214, 110, .6) 72%, transparent 100%); }
 
-.hb-tower { position: absolute; z-index: 1; right: 0; bottom: 0; width: 30cqw; height: 78cqh; transform: translate3d(calc(var(--p) * 60% + var(--mx) * 14px), 0, 0); opacity: calc(.6 - var(--p) * .8); }
+.hb-tower { position: absolute; z-index: 1; right: 0; bottom: 0; width: 30cqw; height: 78cqh; transform: translate3d(calc(var(--p) * 60%), 0, 0); opacity: calc(.6 - var(--p) * .8); }
 .hb-tower svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .hb-tower .slab { fill: #7A5610; } .hb-tower .glass { fill: #B98718; opacity: .55; } .hb-tower .mull { stroke: #5E420C; stroke-width: 1.6; opacity: .6; }
 
 /* Model: tenggelam ke bawah tepi banner */
-.hb-model { position: absolute; z-index: 2; right: 11cqw; top: 7cqh; height: 122cqh; aspect-ratio: 710 / 1355; perspective: 900px; transform: translate3d(0, calc(var(--p) * 100cqh), 0); pointer-events: none; will-change: transform; }
-.hb-tilt { height: 100%; transform-origin: 50% 70%; transform: translate3d(calc(var(--mx) * -18px), calc(var(--my) * -10px), 0) rotateY(calc(var(--mx) * 7deg)) rotateX(calc(var(--my) * -3deg)); transition: transform .5s var(--ease-out); }
+.hb-model { position: absolute; z-index: 2; right: 11cqw; top: 7cqh; height: 122cqh; aspect-ratio: 710 / 1355; transform: translate3d(0, calc(var(--p) * 100cqh), 0); pointer-events: none; will-change: transform; }
+/* foto utama membesar halus saat disentuh kursor (area sentuh tetap, jadi tidak berkedip di tepi) */
+.hb-zoom { height: 100%; pointer-events: auto; }
+.hb-zoom img { transform-origin: 50% 30%; transition: transform .9s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .hb-zoom:hover img { transform: scale(1.07); } }
 .hb-model img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(20, 13, 0, .35)) drop-shadow(-16px 20px 26px rgba(20, 13, 0, .45)); }
 
 /* Teks: bergerak ke atas */
-.hb-text { position: absolute; z-index: 3; left: clamp(20px, 5cqw, 72px); top: 11cqh; width: 52cqw; transform: translate3d(calc(var(--mx) * 6px), calc(var(--p) * -52cqh), 0); opacity: calc(1 - var(--p) * 1.05); will-change: transform, opacity; }
+.hb-text { position: absolute; z-index: 3; left: clamp(20px, 5cqw, 72px); top: 11cqh; width: 52cqw; transform: translate3d(0, calc(var(--p) * -52cqh), 0); opacity: calc(1 - var(--p) * 1.05); will-change: transform, opacity; }
 .hb-text h1 { margin: 0; font-weight: 300; }
 .hb-hi { display: flex; flex-wrap: wrap; align-items: center; column-gap: .45em; font-size: clamp(.72rem, 1.15cqw, .92rem); letter-spacing: .1em; text-transform: uppercase; color: var(--hb-dim); }
 .hb-hi b { color: var(--hb-ink); font-weight: 600; }
@@ -1747,7 +1750,7 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
   .hb-card { --q: clamp(0, calc(var(--p) * 2.4 - var(--i) * .14), 1); flex: 1 1 0; width: auto; min-width: 0; max-width: 150px; padding: 5px; border-radius: 16px; background: color-mix(in srgb, var(--hb-dark) 78%, transparent); }
   .hb-card .logo-box { border-radius: 12px; } .hb-cap b { font-size: .7rem; } .hb-cap i { font-size: .64rem; }
 }
-@media (prefers-reduced-motion: reduce) { .hb-wrap { height: var(--hb-h); } .hb { position: relative; top: 0; } .hb-tilt { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-wrap { height: var(--hb-h); } .hb { position: relative; top: 0; } }
 @media print { .hb-wrap { height: auto; } .hb { position: relative; top: 0; } }
 
 /* Ganti tema: tampilan baru memudar masuk pelan di atas yang lama (tanpa kedip gelap di tengah) */

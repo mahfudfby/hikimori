@@ -63,20 +63,9 @@ const HeroBanner: React.FC = () => {
     return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, []);
 
-  // Kedalaman 3D mengikuti kursor: model, gedung, dan teks bergeser dengan jarak berbeda
-  const onMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    e.currentTarget.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  };
-  const onLeave = (e: React.PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.setProperty('--mx', '0'); e.currentTarget.style.setProperty('--my', '0');
-  };
-
   return (
     <div ref={wrap} className="hb-wrap">
-      <section ref={stage} className={`hb ${go ? 'go' : ''}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+      <section ref={stage} className={`hb ${go ? 'go' : ''}`}>
         <div className="hb-scene">
         <div className="hb-shade" aria-hidden="true" />
         <div className="hb-tower" aria-hidden="true">
@@ -92,7 +81,7 @@ const HeroBanner: React.FC = () => {
         </div>
 
         <div className="hb-model">
-          <div className="hb-tilt">
+          <div className="hb-zoom">
             <img src="/hero/model.webp" srcSet="/hero/model-520.webp 520w, /hero/model.webp 710w" sizes="(max-width: 860px) 340px, 450px"
               width={710} height={1355} alt={name} decoding="async" {...{ fetchpriority: 'high' }} />
           </div>
