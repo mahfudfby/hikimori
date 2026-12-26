@@ -63,7 +63,7 @@ describe('useAccentFx', () => {
       useScrollReveal(true);
       return (
         <div className="frame">
-          <header className="page-hero"><div className="hero-shapes" /><div className="yes" /></header>
+          <header className="page-hero"><div className="yes" /></header>
           <div className="seg yes" /><h2 className="yes">Bagian</h2>
           <div className="mag-body"><p className="yes">Isi</p></div>
         </div>
@@ -71,7 +71,6 @@ describe('useAccentFx', () => {
     };
     await render(<Page />);
     host.querySelectorAll<HTMLElement>('.yes').forEach(el => expect(el.dataset.sr).toBe('wait'));
-    expect(host.querySelector<HTMLElement>('.hero-shapes')!.dataset.sr).toBeUndefined();
   });
 
   test('reduced-motion: tidak ada kartu disembunyikan dan tidak ada ripple', async () => {

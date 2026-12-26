@@ -1,5 +1,5 @@
 // src/pages/PortfolioArticle.tsx — /portofolio/:id : artikel proyek gaya majalah/koran.
-// Headline → sub-judul → hero banner → isi blok. Kiri: kontak + ornamen. Kanan: rekomendasi baca.
+// Headline → sub-judul → hero banner → isi blok. Kiri: kontak. Kanan: rekomendasi baca.
 import React, { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -12,17 +12,6 @@ import { ArticleBlocks, Media } from '../components/Article';
 import { hyphenate } from '../utils/richHtml';
 import { mailLink } from '../utils/mailLink';
 import { asErr } from '../utils/errors';
-
-const Ornament: React.FC = () => (
-  <div className="mag-ornament" aria-hidden="true">
-    <svg viewBox="0 0 120 120"><defs><linearGradient id="mag-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F4E2A1" /><stop offset=".5" stopColor="#C9A24A" /><stop offset="1" stopColor="#8A6A22" /></linearGradient></defs>
-      <circle cx="60" cy="60" r="54" fill="none" stroke="url(#mag-gold)" strokeWidth="1" />
-      <circle cx="60" cy="60" r="40" fill="none" stroke="url(#mag-gold)" strokeWidth=".6" strokeDasharray="2 5" />
-      <path d="M60 18 66 54 102 60 66 66 60 102 54 66 18 60 54 54Z" fill="url(#mag-gold)" opacity=".85" />
-    </svg>
-    <span className="mag-vert">HIKIMORI · PORTFOLIO</span>
-  </div>
-);
 
 const PortfolioArticle: React.FC = () => {
   const { id } = useParams();
@@ -209,7 +198,6 @@ const PortfolioArticle: React.FC = () => {
               <Link className="pill ghost" to="/kontak"><Icon name="arrow" size={15} />{t('Halaman kontak', 'Contact page')}</Link>
             </div>
           </div>
-          <Ornament />
         </aside>
 
         <aside className="mag-side mag-right">

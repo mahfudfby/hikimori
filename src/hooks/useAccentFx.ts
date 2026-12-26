@@ -5,7 +5,7 @@ const reduced = () => typeof window.matchMedia === 'function' && window.matchMed
 
 /** Bagian halaman yang belum memakai <Reveal>. Kartu foto dikecualikan: ia elemen LCP, tidak boleh ditunda. */
 const TARGETS = [
-  '.page-hero > div:not(.hero-shapes)', '.dash-top > div:not(.hero-shapes)',
+  '.page-hero > div', '.dash-top > div',
   '.frame > h2', '.frame > .card', '.frame > .empty', '.frame.center > *', '.frame > .seg', '.split-r > div > .seg',
   '.bento > .card:not(.photo-card)', '.bento > .doc-deck',
   '.grid-2 > .card', '.grid-3 > .card', '.grid-4 > .card',
