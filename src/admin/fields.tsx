@@ -142,7 +142,7 @@ export const ImageInput: React.FC<{ label: string; value: string; onChange: (v: 
 
   const upload = async (f?: File) => {
     if (!f) return;
-    if (!/^image\/(jpeg|png|webp|gif|avif|svg\+xml)$/.test(f.type)) { toast.error('Hanya file gambar (JPG, PNG, WebP, GIF, AVIF, SVG)'); return; }
+    if (!/^image\/(jpeg|png|webp|gif|avif|svg\+xml|hei[cf])$/.test(f.type)) { toast.error('Hanya file gambar (JPG, PNG, WebP, GIF, AVIF, HEIC, SVG)'); return; }
     if (f.size > 5 * 1024 * 1024) { toast.error('Maksimal 5 MB'); return; }
     setBusy(true);
     try {

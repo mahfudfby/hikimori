@@ -30,6 +30,7 @@ const PortfolioPage: React.FC = () => {
           </div>
         )}
 
+        <div style={{ minHeight: '70vh' }}>{/* footer tetap di tempat saat daftar selesai dimuat */}
         {loading ? (
           <div className="grid-3">{[0, 1, 2].map(i => <div key={i} className="skeleton" style={{ height: 320 }} />)}</div>
         ) : error ? (
@@ -55,6 +56,7 @@ const PortfolioPage: React.FC = () => {
             ))}
           </div>
         )}
+        </div>
       </div>
 
     </main>

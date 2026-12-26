@@ -18,9 +18,9 @@ const SkkButton: React.FC<{ r: Reference }> = ({ r }) => {
       <Icon name="eye" size={13} />{title}
     </button>
     <Modal open={show} onClose={() => setShow(false)} label={`${title}, ${r.company}`}>
-      {r.imageUrl ? <img src={r.imageUrl} alt={`${title} ${r.company}${r.imageUrl2 ? ` (${t('depan', 'front')})` : ''}`} style={{ width: '100%', borderRadius: 16 }} />
+      {r.imageUrl ? <img src={cld(r.imageUrl, 1600)} alt={`${title} ${r.company}${r.imageUrl2 ? ` (${t('depan', 'front')})` : ''}`} style={{ width: '100%', borderRadius: 16 }} />
         : <div className="empty">{t('Scan surat belum diunggah.', 'No scan uploaded yet.')}</div>}
-      {r.imageUrl2 && <img src={r.imageUrl2} alt={`${title} ${r.company} (${t('belakang', 'back')})`} loading="lazy" style={{ width: '100%', borderRadius: 16, marginTop: 12 }} />}
+      {r.imageUrl2 && <img src={cld(r.imageUrl2, 1600)} alt={`${title} ${r.company} (${t('belakang', 'back')})`} loading="lazy" style={{ width: '100%', borderRadius: 16, marginTop: 12 }} />}
       <h2 className="h-2 mt-16">{title}</h2>
       <p className="muted">{r.company}{pick(r.note, lang) ? ` · ${pick(r.note, lang)}` : ''}</p>
       {r.imageUrl && (

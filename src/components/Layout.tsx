@@ -1,15 +1,16 @@
 // src/components/Layout.tsx — Navbar (pill ala dashboard), Footer, tombol mengambang.
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Icon } from './ui';
-import LogoMark from './LogoMark';
-import { CommandPalette } from './CommandPalette';
+import LogoMark, { GoldRing } from './LogoMark';
 import { useContent } from '../content/ContentContext';
 import { useLang } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { pick } from '../content/derive';
 import { mailLink } from '../utils/mailLink';
+
+const CommandPalette = lazy(() => import('./CommandPalette'));
 
 export const NAV = [
   { to: '/', id: 'Dashboard', en: 'Dashboard' },
@@ -50,13 +51,13 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+      {cmdOpen && <Suspense fallback={null}><CommandPalette open onClose={() => setCmdOpen(false)} /></Suspense>}
       <a className="skip-link" href="#main">{t('Lewati ke konten utama', 'Skip to main content')}</a>
     <header className="nav no-print">
         <div className="shell nav-inner">
           <Link to="/" className="brand brand-logo" aria-label={`Hikimori, ${content.profile.name}`}>
             {/* Ikon HK saja + teks: tagline kecil di logo penuh tidak terbaca di ukuran navbar */}
-            <LogoMark height={28} bare variant="mark" priority title="" />
+            <LogoMark height={28} bare variant="mark" priority title="" /><GoldRing />
             <span className="brand-name">Hikimori</span>
           </Link>
 

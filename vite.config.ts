@@ -12,6 +12,7 @@ export default defineConfig({
     outDir: 'build',
     emptyOutDir: true,
     sourcemap: false,
+    manifest: true, // dibaca lalu dihapus oleh scripts/prerender-meta.js
     rollupOptions: {
       output: {
         entryFileNames: 'static/js/[name].[hash:8].js',

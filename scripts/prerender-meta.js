@@ -28,6 +28,25 @@ const setCanonical = (doc, href) => {
   const tag = `<link rel="canonical" href="${esc(href)}">`;
   return re.test(doc) ? doc.replace(re, tag) : doc.replace('</head>', `${tag}</head>`);
 };
+// Kode tiap halaman diminta bersamaan dengan bundel utama (tidak antre), dan hanya halaman yang memakainya
+const PAGES = { '/': 'Home', '/profil': 'Profile', '/pengalaman': 'ExperiencePage', '/pendidikan': 'EducationPage', '/sertifikat': 'CertificatesPage',
+  '/keahlian': 'SkillsPage', '/layanan': 'ServicesPage', '/portofolio': 'PortfolioPage', '/kontak': 'ContactPage' };
+const manifestDir = path.join(build, '.vite');
+const manifest = JSON.parse(fs.readFileSync(path.join(manifestDir, 'manifest.json'), 'utf8'));
+const chunksOf = (key, seen = new Set()) => {
+  if (!manifest[key]) throw new Error(`prerender-meta: ${key} tidak ada di manifest build`);
+  if (!seen.has(key)) { seen.add(key); (manifest[key].imports || []).forEach(k => chunksOf(k, seen)); }
+  return seen;
+};
+const inEntry = chunksOf('index.html');
+const preloads = route => {
+  const name = PAGES[route] || (route.startsWith('/portofolio/') ? 'PortfolioArticle' : '');
+  if (!name) return '';
+  return [...chunksOf(`src/pages/${name}.tsx`)].filter(k => !inEntry.has(k))
+    .map(k => `<link rel="modulepreload" crossorigin href="/${manifest[k].file}">`).join('');
+};
+const HERO = /\s*<!-- Model hero[^>]*-->\s*<link rel="preload"[^>]*\/hero\/model\.webp[^>]*>/;
+
 const page = (route, meta, extraHead = '') => {
   const image = meta.image || seo.image;
   const url = SITE + (route === '/' ? '' : route);
@@ -45,7 +64,8 @@ const page = (route, meta, extraHead = '') => {
   doc = setMeta(doc, 'name', 'twitter:title', meta.title);
   doc = setMeta(doc, 'name', 'twitter:description', meta.description);
   doc = setCanonical(doc, url);
-  if (extraHead) doc = doc.replace('</head>', `${extraHead}</head>`);
+  if (route !== '/') doc = doc.replace(HERO, '');
+  doc = doc.replace('</head>', `${preloads(route)}${extraHead}</head>`);
   return doc;
 };
 
@@ -143,6 +163,7 @@ fs.writeFileSync(path.join(build, 'llms.txt'), `# ${seo.routes['/'].title}\n\n> 
   (articles.length ? `\n## Portofolio\n\n${articles.map(a => `- [${a.meta.title}](${SITE}/portofolio/${a.slug || a.id}): ${a.meta.description}`).join('\n')}\n` : ''));
 fs.writeFileSync(path.join(build, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cv\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
+fs.rmSync(manifestDir, { recursive: true }); // hanya untuk build, tidak ikut tayang
 console.log(`prerender-meta: ${count} halaman + ${articles.length} artikel + 404.html + sitemap.xml + robots.txt (${SITE})`);
 }
 

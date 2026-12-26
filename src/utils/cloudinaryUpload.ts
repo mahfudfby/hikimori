@@ -4,7 +4,12 @@
 import { CLOUDINARY_CONFIG } from '../config/services';
 import { getAuthInstance } from '../config/firebase';
 import { asErr } from './errors';
-import { optimizeImageToWebp } from './imageOptimize';
+import { loadImage, optimizeImageToWebp } from './imageOptimize';
+
+/** Alamat WebP dari gambar yang tersimpan dalam format lain; Cloudinary mengubahnya saat diminta. fl_awebp = GIF tetap bergerak. */
+export const webpUrl = (url: string, format: string): string =>
+  format === 'webp' ? url
+    : url.replace('/upload/', format === 'gif' ? '/upload/fl_awebp/' : '/upload/').replace(/\.\w+$/, '.webp');
 
 export const uploadToCloudinary = async (file: File): Promise<string> => {
   const optimizedFile = await optimizeImageToWebp(file);
@@ -37,5 +42,7 @@ export const uploadToCloudinary = async (file: File): Promise<string> => {
   const res = await fetch(CLOUDINARY_CONFIG.apiUrl, { method: 'POST', body: formData });
   if (!res.ok) throw new Error('Upload ke Cloudinary gagal');
   const data = await res.json();
-  return data.secure_url as string;
+  const url = webpUrl(data.secure_url, data.format);
+  if (url !== data.secure_url) await loadImage(url); // pastikan WebP-nya jadi sebelum dipakai di web
+  return url;
 };
