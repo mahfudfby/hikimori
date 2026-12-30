@@ -9,7 +9,7 @@ service cloud.firestore {
         request.auth.token.get('admin', false) == true
         || (request.auth.token.get('email_verified', false) == true
             && request.auth.token.get('email', '').lower() in
-               ['admin@hikimori.app', 'mahfudfby@gmail.com', 'mahfudfebry@hikimori.web.id'])
+               ['mahfudfby@gmail.com', 'mahfudfebry@hikimori.web.id'])
       );
     }
 
