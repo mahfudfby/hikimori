@@ -3,7 +3,7 @@
 // Env di Vercel: CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (Cloudinary → Settings → API Keys). Tanpa env → 501,
 // dan klien memakai preset unsigned lama (lihat src/utils/cloudinaryUpload.ts) sampai env dipasang.
 const { createHash } = require("crypto");
-const ADMIN_EMAILS = ['admin@hikimori.app', 'mahfudfby@gmail.com', 'mahfudfebry@hikimori.web.id'];
+const ADMIN_EMAILS = ['mahfudfby@gmail.com', 'mahfudfebry@hikimori.web.id'];
 const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyA2_CNohjlSmQN2phrYzVW47ghFWsqo8I8';
 const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || 'dl4pyan8v';
 const FOLDER = 'hikimori';

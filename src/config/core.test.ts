@@ -30,6 +30,8 @@ test('isAdminClaims & isAdminEmail: wajib custom claim admin atau email whitelis
     expect(isAdminClaims({ email: email.toUpperCase(), emailVerified: true })).toBe(true);
   }
   expect(isAdminEmail('orang@lain.com')).toBe(false);
+  // alamat lama, bukan admin lagi
+  expect(isAdminClaims({ email: 'admin@hikimori.app', emailVerified: true })).toBe(false);
   expect(isAdminClaims({ email: 'orang@lain.com', emailVerified: true })).toBe(false);
   expect(isAdminClaims({ email: 'orang@lain.com', emailVerified: false, admin: true })).toBe(true);
   expect(isAdminClaims({ email: 'orang@lain.com', emailVerified: true, admin: 'true' })).toBe(false);

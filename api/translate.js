@@ -6,7 +6,7 @@
 //   3. MyMemory (tanpa kunci; kuota harian kecil, mutu lebih rendah).
 // shortcut: tanpa kunci resmi, kualitas & ketersediaan tidak dijamin; set GOOGLE_TRANSLATE_API_KEY bila sering gagal.
 // Wajib header `Authorization: Bearer <Firebase ID token>` milik admin yang sudah terverifikasi.
-const ADMIN_EMAILS = ['admin@hikimori.app', 'mahfudfby@gmail.com', 'mahfudfebry@hikimori.web.id'];
+const ADMIN_EMAILS = ['mahfudfby@gmail.com', 'mahfudfebry@hikimori.web.id'];
 const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyA2_CNohjlSmQN2phrYzVW47ghFWsqo8I8';
 async function requireAdmin(req) {
     const m = String(req.headers?.authorization || '').match(/^Bearer\s+([\w-]+\.[\w-]+\.[\w-]+)$/);
