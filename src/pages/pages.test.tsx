@@ -59,58 +59,44 @@ it('Artikel portofolio tampil tanpa ornamen', async () => {
 it('index.html: foto hero dimuat awal dan layar intro dilepas dari halaman', async () => {
   await render('/');
   expect(indexHtml).toContain('/hero/model.webp');
-  expect(indexHtml).toContain('removeChild(el); }, 1700');
+  expect(indexHtml).toMatch(/removeChild\(el\);.*\}, 1700\)/);
   expect(indexHtml).toContain("classList.add('out')");
 });
 
-it('intro: nama & jabatan tampil setelah animasi selesai; video ditolak browser diganti gambar di canvas; tidak pernah macet di layar putih', async () => {
+it('intro: nama & jabatan tampil setelah animasi kode selesai; tidak pernah macet di layar putih', async () => {
   vi.useFakeTimers();
-  const play = vi.spyOn(HTMLMediaElement.prototype, 'play'), pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   const markup = indexHtml.match(/<div id="intro"[\s\S]*?<script>([\s\S]*?)<\/script>/)!;
+  let script: HTMLScriptElement;
+  const add = vi.spyOn(document.head, 'appendChild').mockImplementation((node) => { script = node as HTMLScriptElement; return node; });
   const start = () => { document.body.innerHTML = markup[0].split('<script>')[0]; new Function(markup[1])(); return document.getElementById('intro')!; };
+  const free = vi.fn(), win = window as unknown as { hkIntro?: unknown };
+  let finish = () => {};
+  win.hkIntro = () => ({ start: (done: () => void) => { finish = done; }, free });
 
-  play.mockResolvedValue();
-  let intro = start();
-  await vi.advanceTimersByTimeAsync(1000);
+  const intro = start();
+  expect(script!.getAttribute('src')).toMatch(/^\/intro\/intro\.js\?v=\d+$/);
+  await vi.advanceTimersByTimeAsync(1500);
+  expect(intro.className).toBe('wait');
+  script!.onload!(new Event('load'));
   window.__hkIntroDone!();
+  await vi.advanceTimersByTimeAsync(18000);
   expect(intro.className).toBe('');
-  intro.querySelector('video')!.dispatchEvent(new Event('ended'));
+  finish();
   expect(intro.className).toBe('named');
   expect(intro.textContent).toContain('Human Resources & Administration');
   await vi.advanceTimersByTimeAsync(2800);
   expect(intro.className).toBe('named out');
   await vi.advanceTimersByTimeAsync(1700);
   expect(document.getElementById('intro')).toBeNull();
+  expect(free).toHaveBeenCalledTimes(1);
 
-  // ditolak: 2 gambar WebP disambung, digambar bergiliran sampai habis (50 md per gambar)
-  const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
-  const pen = { drawImage: vi.fn() };
-  const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as never);
-  let decode = true;
-  vi.stubGlobal('Image', class { naturalWidth = 1; naturalHeight = 1; onload?: () => void; set src(_: string) { if (decode) setTimeout(() => this.onload!(), 1); } });
-  URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
-  const riff = [82, 73, 70, 70, 4, 0, 0, 0, 87, 69, 66, 80];
-  // potongan jaringan sengaja tidak sejajar dengan batas gambar
-  const bytes = new Uint8Array([...riff, ...riff]), parts = [bytes.slice(0, 5), bytes.slice(5, 17), bytes.slice(17)];
-  const get = vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read: async () => { const value = parts.shift(); return { done: !value, value }; }, cancel: async () => {} }) } });
-  vi.stubGlobal('fetch', get);
-  play.mockRejectedValue(new Error('NotAllowedError'));
-  intro = start();
-  await vi.advanceTimersByTimeAsync(40);
-  expect(get.mock.calls[0][0]).toMatch(/^\/intro\/(portrait|landscape)\.bin\?v=2$/);
-  expect(intro.className).toBe('');
-  await vi.advanceTimersByTimeAsync(200);
-  expect(pen.drawImage).toHaveBeenCalledTimes(2);
-  expect(intro.className).toBe('named');
-
-  // layar putih macet: gambar tidak pernah selesai dimuat, unduhan menggantung, atau unduhan gagal → web tetap terbuka
-  for (const stuck of [() => { decode = false; parts.push(bytes); }, () => get.mockReturnValue(new Promise(() => {})), () => get.mockRejectedValue(new Error('offline'))]) {
-    stuck();
+  // skrip tidak pernah selesai diunduh, gagal diunduh, atau WebGL2 tidak ada: web tetap terbuka
+  for (const stuck of [() => {}, () => script.onerror!(new Event('error')), () => { win.hkIntro = () => { throw new Error('WebGL2 tidak tersedia'); }; script.onload!(new Event('load')); }]) {
     start();
+    stuck();
     window.__hkIntroDone!();
-    await vi.advanceTimersByTimeAsync(10000 + 2800 + 1700 + 100);
+    await vi.advanceTimersByTimeAsync(8000 + 2800 + 1700 + 100);
     expect(document.getElementById('intro')).toBeNull();
   }
-  load.mockRestore(); canvas.mockRestore(); vi.unstubAllGlobals();
-  play.mockRestore(); pause.mockRestore(); vi.useRealTimers();
+  delete win.hkIntro; add.mockRestore(); vi.useRealTimers();
 });
