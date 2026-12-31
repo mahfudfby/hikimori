@@ -63,7 +63,7 @@ it('index.html: foto hero dimuat awal dan layar intro dilepas dari halaman', asy
   expect(indexHtml).toContain("classList.add('out')");
 });
 
-it('intro: nama & jabatan tampil setelah video selesai, atau langsung bila video ditolak browser', async () => {
+it('intro: nama & jabatan tampil setelah animasi selesai; video ditolak browser diganti AVIF bergerak', async () => {
   vi.useFakeTimers();
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play'), pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   const markup = indexHtml.match(/<div id="intro"[\s\S]*?<script>([\s\S]*?)<\/script>/)!;
@@ -82,10 +82,26 @@ it('intro: nama & jabatan tampil setelah video selesai, atau langsung bila video
   await vi.advanceTimersByTimeAsync(1700);
   expect(document.getElementById('intro')).toBeNull();
 
+  // ditolak: AVIF diputar penuh 18 dtk dulu, bukan langsung ke nama
+  const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+  const get = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob() });
+  vi.stubGlobal('fetch', get); URL.createObjectURL = () => 'blob:x';
   play.mockRejectedValue(new Error('NotAllowedError'));
   intro = start();
   await vi.advanceTimersByTimeAsync(0);
+  expect(get.mock.calls[0][0]).toMatch(/^\/intro\/(portrait|landscape)\.avif$/);
+  intro.querySelector('img')!.dispatchEvent(new Event('load'));
+  await vi.advanceTimersByTimeAsync(17900);
+  expect(intro.className).toBe('');
+  await vi.advanceTimersByTimeAsync(100);
   expect(intro.className).toBe('named');
+
+  // AVIF pun gagal diunduh: tetap lanjut ke nama
+  get.mockRejectedValue(new Error('offline'));
+  intro = start();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(intro.className).toBe('named');
+  load.mockRestore(); vi.unstubAllGlobals();
 
   play.mockRestore(); pause.mockRestore(); vi.useRealTimers();
 });
