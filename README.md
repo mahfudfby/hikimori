@@ -21,7 +21,7 @@ URL lama `/about`, `/services` otomatis diarahkan ke halaman baru. Setiap kartu 
 
 ## Intro
 
-Motion bumper ±11,1 detik di setiap reload: goresan cahaya terpencar → menyambung jadi garis tepi logo HK & HIKIMORI yang berputar tegak → sinar menyapu dari balik logo → logo asli → kilat saber mengelilingi kotak emas dan berkilau di sudut kiri atasnya → logo memudar, nama & jabatan tampil sendirian → layar emas melebur ke hero. Semua di `index.html` (WebGL untuk cahaya + CSS transform/opacity untuk tulisan, tanpa library). Klik di mana saja untuk melewati; tidak tampil di `/admin`; dipersingkat bila perangkat meminta gerak dikurangi. Lama tampil diatur lewat `MIN` di skrip intro.
+±21 detik di setiap reload, seluruhnya digambar kode (`public/intro/intro.js`, WebGL2 tanpa library dan tanpa video): tinta putih pecah → dua goresan cahaya menyusun garis logo HK → logo 3D, panah K menghantam kotak → HIKIMORI dan slogan → logo tergerus jadi partikel → layar putih → nama & jabatan → layar emas melebur ke hero. Klik di mana saja untuk melewati; tidak tampil di `/admin`; tetap penuh di mode kurangi gerak. Bila WebGL2 tidak ada atau skrip gagal dimuat, langsung ke nama & jabatan. Setelah mengubah `intro.js`, naikkan `?v=` di `index.html`.
 
 ## Dashboard
 

@@ -40,13 +40,13 @@
     <!-- Font Inter (47 KB) hanya untuk desktop. HP memakai font sistem (Roboto / San Francisco) → lebih cepat & tanpa teks loncat -->
     <script>if(!document.documentElement.classList.contains('lite')){var l=document.createElement('link');l.rel='preconnect';l.href='https://fonts.gstatic.com';l.crossOrigin='';document.head.appendChild(l);l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap';document.head.appendChild(l);}</script>
 
-    <!-- ═══ Intro (±21 dtk, tiap reload): video logo HIKIMORI (public/intro, tanpa suara karena browser menolak putar otomatis bersuara) → layar putih
-         di akhir video → nama & jabatan → web. Video ditolak atau gagal: isi yang sama digambar ke canvas (public/intro/*.bin). Tampil penuh juga di mode kurangi gerak (permintaan pemilik). Klik = lewati. ═══ -->
+    <!-- ═══ Intro (±21 dtk, tiap reload): animasi logo HIKIMORI digambar langsung oleh kode (public/intro/intro.js, WebGL, tanpa video) → layar putih
+         di akhir animasi → nama & jabatan → web. Tampil penuh juga di mode kurangi gerak (permintaan pemilik). Klik = lewati. ═══ -->
     <style>
-      /* #FDFDFD = warna frame pertama dan terakhir video, jadi sambungannya tidak terlihat */
+      /* #FDFDFD = warna awal dan akhir animasi, jadi sambungannya tidak terlihat */
       #intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#FDFDFD;color:#14161C;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.15);cursor:pointer;--ez:cubic-bezier(.22,1,.36,1)}
-      #intro video,#intro canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s ease}
-      #intro.named video,#intro.named canvas{opacity:0}
+      #intro canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s ease}
+      #intro.named canvas{opacity:0}
       #intro.wait::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid rgba(128,128,128,.35);border-top-color:#C9971C;border-radius:50%;animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
       #intro .who{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,18px);transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .7s ease}
@@ -122,7 +122,6 @@
   <body>
     <noscript>Aktifkan JavaScript untuk membuka situs ini.</noscript>
     <div id="intro" role="presentation" aria-hidden="true">
-      <video muted playsinline preload="auto" disablepictureinpicture></video>
       <div class="seam"></div>
       <div class="who"><div class="sub" id="intro-sub"></div><div class="role">Human Resources &amp; Administration</div></div>
     </div>
@@ -137,79 +136,31 @@
           c.textContent = ch === ' ' ? '\u00a0' : ch; c.style.setProperty('--i', i);
           s.appendChild(c); document.getElementById('intro-sub').appendChild(s);
         });
-        var video = el.querySelector('video'), ready = false, shown = false, named = false, done = false, watch;
+        var ready = false, shown = false, named = false, done = false, anim;
         function close() {
-          if (done) return; done = true; clearInterval(watch); video.pause();
+          if (done) return; done = true;
           el.classList.add('out'); root.classList.remove('intro-lock');
-          setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); }, 1700); // sama dengan lama animasi melt; hero mulai setelah elemen ini dilepas
+          setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); if (anim) anim.free(); }, 1700); // sama dengan lama animasi melt; hero mulai setelah elemen ini dilepas
         }
         function tryClose() { if (ready && shown) close(); }
         window.__hkIntroDone = function () { ready = true; tryClose(); };
         // Scene nama & jabatan: 2,8 dtk, lalu masuk ke web begitu aplikasi siap
         function name() {
-          if (named || done) return; named = true; clearInterval(watch); el.classList.remove('wait'); el.classList.add('named');
+          if (named || done) return; named = true; clearTimeout(slow); clearTimeout(late); el.classList.remove('wait'); el.classList.add('named');
           setTimeout(function () { shown = true; tryClose(); }, 2800);
           setTimeout(close, 8000); // pengaman bila JS aplikasi gagal dimuat
         }
         el.addEventListener('click', close);
         // Batas mutlak: apa pun yang macet, web tetap terbuka
         setTimeout(close, 40000);
-        // Video ditolak atau gagal (mis. mode hemat daya iPhone): 360 gambar diam WebP (20 per detik) digambar sendiri ke canvas.
-        // Tidak bergantung pada izin putar otomatis maupun pengaturan gambar bergerak di perangkat.
-        var src = innerWidth > innerHeight ? '/intro/landscape' : '/intro/portrait', backup = false;
-        function playFrames() {
-          if (backup || named || done) return; backup = true; clearInterval(watch); el.classList.add('wait');
-          video.onended = video.onerror = null; video.removeAttribute('src'); video.load(); // hentikan unduhan video
-          var late = setTimeout(name, 10000); // gambar pertama belum tampil dalam 10 dtk: lanjut ke nama
-          var cv = document.createElement('canvas'), pen = cv.getContext('2d'), list = [], full = false, time = 0, prev = 0, cur = -1, busy = false, held = 0;
-          el.insertBefore(cv, video);
-          function draw(i) {
-            var img = new Image(), url = URL.createObjectURL(list[i]); busy = true; cur = i;
-            img.onload = function () {
-              if (!prev) { cv.width = img.naturalWidth; cv.height = img.naturalHeight; clearTimeout(late); el.classList.remove('wait'); prev = performance.now(); requestAnimationFrame(step); }
-              pen.drawImage(img, 0, 0); URL.revokeObjectURL(url); busy = false;
-            };
-            img.onerror = name; img.src = url;
-          }
-          function step(now) {
-            if (named || done) return;
-            var dt = Math.max(0, Math.min(100, now - prev)), i = Math.floor((time + dt) / 50); prev = now; // tab tersembunyi: animasi menunggu, tidak melompat
-            if (i < list.length) { time += dt; held = 0; if (i !== cur && !busy) draw(i); }
-            else if (full || (held += dt) > 8000) return name(); // selain itu unduhan tertinggal: gambar terakhir ditahan
-            requestAnimationFrame(step);
-          }
-          // berkas .bin = WebP disambung berurutan; panjang tiap gambar tertulis di kepala RIFF-nya. Dipotong sambil diunduh, diputar sejak 30 gambar pertama
-          fetch(src + '.bin?v=2').then(function (r) {
-            if (!r.ok) throw new Error(r.status);
-            var reader = r.body.getReader(), rest = new Uint8Array(0);
-            return (function read() {
-              return reader.read().then(function (part) {
-                if (named || done) return reader.cancel();
-                if (part.done) full = true;
-                else {
-                  var all = new Uint8Array(rest.length + part.value.length), at = 0, size; all.set(rest); all.set(part.value, rest.length);
-                  while (all.length - at >= 8 && (size = 8 + new DataView(all.buffer).getUint32(at + 4, true)) <= all.length - at) { list.push(new Blob([all.subarray(at, at + size)], { type: 'image/webp' })); at += size; }
-                  rest = all.slice(at);
-                }
-                if (cur < 0 && list.length && (full || list.length >= 30)) draw(0);
-                if (!full) return read();
-                if (!list.length) name();
-              });
-            })();
-          }).catch(function () { full = true; if (cur < 0) name(); }); // putus di tengah: habiskan gambar yang sudah ada
-        }
-        function play() { var p = video.play(); if (p) p.catch(playFrames); }
-        video.onended = name; video.onerror = playFrames;
-        video.muted = true; // iOS memeriksa properti ini, bukan hanya atributnya
-        video.src = src + '.mp4?v=2'; // naikkan v bila berkas public/intro diganti (cache 7 hari)
-        // Jaringan lambat: penanda memuat setelah 1 dtk, lanjut ke nama setelah 8 dtk tanpa kemajuan. Tab tersembunyi tidak dihitung.
-        var last = -1, still = 0;
-        watch = setInterval(function () {
-          if (document.hidden || video.currentTime !== last) { last = video.currentTime; still = 0; } else if (++still >= 16) name();
-          el.classList.toggle('wait', still > 1 && !named);
-          if (!document.hidden && video.paused && !video.ended) play(); // dijeda browser saat tab disembunyikan
-        }, 500);
-        play();
+        // Jaringan lambat: penanda memuat setelah 1 dtk, lanjut ke nama setelah 8 dtk. Skrip gagal atau WebGL2 tidak ada: langsung ke nama.
+        var slow = setTimeout(function () { el.classList.add('wait'); }, 1000), late = setTimeout(name, 8000), js = document.createElement('script');
+        js.onload = function () {
+          if (named || done) return; clearTimeout(slow); clearTimeout(late); el.classList.remove('wait');
+          try { anim = window.hkIntro(el); anim.start(name); } catch (e) { name(); }
+        };
+        js.onerror = name; js.src = '/intro/intro.js?v=1'; // naikkan v bila isi intro.js diganti (cache 7 hari)
+        document.head.appendChild(js);
       })();
     </script>
     <div id="root"></div>
