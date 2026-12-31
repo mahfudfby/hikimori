@@ -59,7 +59,7 @@ it('Artikel portofolio tampil tanpa ornamen', async () => {
 it('index.html: foto hero dimuat awal dan layar intro dilepas dari halaman', async () => {
   await render('/');
   expect(indexHtml).toContain('/hero/model.webp');
-  expect(indexHtml).toContain('removeChild(el); }, reduce');
+  expect(indexHtml).toContain('removeChild(el); }, 1700');
   expect(indexHtml).toContain("classList.add('out')");
 });
 

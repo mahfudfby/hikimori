@@ -527,7 +527,8 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.55; }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  /* intro (#intro di index.html) dikecualikan: selalu tampil penuh di setiap reload */
+  :where(:not(#intro, #intro *)), :where(:not(#intro, #intro *))::before, :where(:not(#intro, #intro *))::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
   .parallax-hero { transform: none !important; filter: none !important; opacity: 1 !important; }
   .ambient-parallax { display: none !important; }
