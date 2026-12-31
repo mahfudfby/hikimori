@@ -41,12 +41,12 @@
     <script>if(!document.documentElement.classList.contains('lite')){var l=document.createElement('link');l.rel='preconnect';l.href='https://fonts.gstatic.com';l.crossOrigin='';document.head.appendChild(l);l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap';document.head.appendChild(l);}</script>
 
     <!-- ═══ Intro (±21 dtk, tiap reload): video logo HIKIMORI (public/intro, tanpa suara karena browser menolak putar otomatis bersuara) → layar putih
-         di akhir video → nama & jabatan → web. Video ditolak atau gagal: AVIF bergerak dengan isi sama. Tampil penuh juga di mode kurangi gerak (permintaan pemilik). Klik = lewati. ═══ -->
+         di akhir video → nama & jabatan → web. Video ditolak atau gagal: isi yang sama digambar ke canvas (public/intro/*.bin). Tampil penuh juga di mode kurangi gerak (permintaan pemilik). Klik = lewati. ═══ -->
     <style>
       /* #FDFDFD = warna frame pertama dan terakhir video, jadi sambungannya tidak terlihat */
       #intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#FDFDFD;color:#14161C;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.15);cursor:pointer;--ez:cubic-bezier(.22,1,.36,1)}
-      #intro video,#intro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s ease}
-      #intro.named :is(video,img){opacity:0}
+      #intro video,#intro canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s ease}
+      #intro.named video,#intro.named canvas{opacity:0}
       #intro.wait::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid rgba(128,128,128,.35);border-top-color:#C9971C;border-radius:50%;animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
       #intro .who{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,18px);transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .7s ease}
@@ -152,30 +152,47 @@
           setTimeout(close, 8000); // pengaman bila JS aplikasi gagal dimuat
         }
         el.addEventListener('click', close);
-        // Video ditolak atau gagal (mis. mode hemat daya iPhone): animasi yang sama sebagai AVIF bergerak, yang tidak butuh izin putar otomatis
+        // Batas mutlak: apa pun yang macet, web tetap terbuka
+        setTimeout(close, 40000);
+        // Video ditolak atau gagal (mis. mode hemat daya iPhone): 360 gambar diam WebP (20 per detik) digambar sendiri ke canvas.
+        // Tidak bergantung pada izin putar otomatis maupun pengaturan gambar bergerak di perangkat.
         var src = innerWidth > innerHeight ? '/intro/landscape' : '/intro/portrait', backup = false;
-        function playImage() {
+        function playFrames() {
           if (backup || named || done) return; backup = true; clearInterval(watch); el.classList.add('wait');
           video.onended = video.onerror = null; video.removeAttribute('src'); video.load(); // hentikan unduhan video
-          var late = setTimeout(name, 20000);
-          fetch(src + '.avif').then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
-            clearTimeout(late); if (named || done) return;
-            var img = new Image(); img.alt = '';
-            img.onload = function () { el.classList.remove('wait'); setTimeout(name, 18000); }; // 18 dtk = lama animasi
-            img.onerror = name; img.src = URL.createObjectURL(b); el.insertBefore(img, video); // blob baru: selalu mulai dari frame pertama
+          var late = setTimeout(name, 10000); // gambar pertama belum tampil dalam 10 dtk: lanjut ke nama
+          fetch(src + '.bin').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (buf) {
+            // berkas .bin = WebP disambung berurutan; panjang tiap gambar tertulis di kepala RIFF-nya
+            var view = new DataView(buf), list = [], at = 0, size;
+            while (at < buf.byteLength) { size = 8 + view.getUint32(at + 4, true); list.push(new Blob([new Uint8Array(buf, at, size)], { type: 'image/webp' })); at += size; }
+            var cv = document.createElement('canvas'), pen = cv.getContext('2d'), time = 0, prev = 0, cur = -1, busy = false;
+            el.insertBefore(cv, video);
+            function draw(i) {
+              var img = new Image(), url = URL.createObjectURL(list[i]); busy = true; cur = i;
+              img.onload = function () {
+                if (!prev) { cv.width = img.naturalWidth; cv.height = img.naturalHeight; clearTimeout(late); el.classList.remove('wait'); prev = performance.now(); requestAnimationFrame(step); }
+                pen.drawImage(img, 0, 0); URL.revokeObjectURL(url); busy = false;
+              };
+              img.onerror = name; img.src = url;
+            }
+            function step(now) {
+              if (named || done) return;
+              time += Math.max(0, Math.min(100, now - prev)); prev = now; // tab tersembunyi: animasi menunggu, tidak melompat
+              var i = Math.floor(time / 50); if (i >= list.length) return name();
+              if (i !== cur && !busy) draw(i);
+              requestAnimationFrame(step);
+            }
+            draw(0);
           }).catch(name);
         }
-        function play() {
-          var p = video.play();
-          if (p) p.catch(function () { if (document.hidden) document.addEventListener('visibilitychange', play, { once: true }); else playImage(); });
-        }
-        video.onended = name; video.onerror = playImage;
+        function play() { var p = video.play(); if (p) p.catch(playFrames); }
+        video.onended = name; video.onerror = playFrames;
         video.muted = true; // iOS memeriksa properti ini, bukan hanya atributnya
         video.src = src + '.mp4';
-        // Jaringan lambat: penanda memuat setelah 1 dtk, lanjut ke nama setelah 15 dtk tanpa kemajuan. Tab tersembunyi tidak dihitung.
+        // Jaringan lambat: penanda memuat setelah 1 dtk, lanjut ke nama setelah 8 dtk tanpa kemajuan. Tab tersembunyi tidak dihitung.
         var last = -1, still = 0;
         watch = setInterval(function () {
-          if (document.hidden || video.currentTime !== last) { last = video.currentTime; still = 0; } else if (++still >= 30) name();
+          if (document.hidden || video.currentTime !== last) { last = video.currentTime; still = 0; } else if (++still >= 16) name();
           el.classList.toggle('wait', still > 1 && !named);
           if (!document.hidden && video.paused && !video.ended) play(); // dijeda browser saat tab disembunyikan
         }, 500);
