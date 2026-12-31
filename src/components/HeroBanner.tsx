@@ -41,7 +41,7 @@ const HeroBanner: React.FC = () => {
     const jobs = sortExp(content.experience.filter(e => match.test(e.company)));
     return jobs.length ? [{ company: jobs[0].company, jobs, logo: jobs[0].logoUrl }] : [];
   });
-  const name = content.profile.name.split(',')[0];
+  const [name, ...degrees] = content.profile.name.split(',');
   const words = pick(content.profile.title, lang).split(' ');
   const last = words.pop();
 
@@ -91,7 +91,7 @@ const HeroBanner: React.FC = () => {
 
         <div className="hb-text">
           <h1>
-            <span className="hb-hi"><b>{name}</b></span>
+            <span className="hb-hi"><b>{name}{degrees.length > 0 && <i>,{degrees.join(',')}</i>}</b></span>
             <span className="hb-title">{words.join(' ')} <b>{last}</b></span>
           </h1>
           <dl className="hb-stats">

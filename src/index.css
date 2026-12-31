@@ -1692,8 +1692,9 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
 /* Teks: bergerak ke atas */
 .hb-text { position: absolute; z-index: 3; left: clamp(20px, 5cqw, 72px); top: 11cqh; width: 52cqw; transform: translate3d(0, calc(var(--p) * -52cqh), 0); opacity: calc(1 - var(--p) * 1.05); will-change: transform, opacity; }
 .hb-text h1 { margin: 0; font-weight: 300; }
-.hb-hi { display: flex; flex-wrap: wrap; align-items: center; column-gap: .45em; font-size: clamp(.72rem, 1.15cqw, .92rem); letter-spacing: .1em; text-transform: uppercase; color: var(--hb-dim); }
+.hb-hi { display: flex; white-space: nowrap; align-items: center; column-gap: .45em; font-size: clamp(.72rem, 1.15cqw, .92rem); letter-spacing: .1em; text-transform: uppercase; color: var(--hb-dim); }
 .hb-hi b { color: var(--hb-ink); font-weight: 600; }
+.hb-hi i { font-style: normal; text-transform: none; } /* gelar tetap S.Kom., bukan S.KOM. */
 .hb-hi::before { content: ''; width: 9px; height: 9px; margin-right: .35em; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 5px color-mix(in srgb, var(--yellow) 24%, transparent), 0 0 18px var(--yellow); }
 :root[data-theme='light'] .hb-hi::before { background: #C98F12; }
 .hb-title { display: block; margin-top: 2.6cqh; font-size: clamp(2rem, min(5cqw, 9.6cqh), 4.1rem); line-height: 1.06; letter-spacing: -.035em; }
@@ -1745,6 +1746,7 @@ html.intro-lock .reveal.in { opacity: 0; transform: translateY(48px); }
   .hb-shade { background: linear-gradient(168deg, #0D0C0A 0%, #15130E 32%, rgba(58, 43, 12, .86) 52%, rgba(168, 122, 23, .25) 80%, transparent 100%); }
   :root[data-theme='light'] .hb-shade { background: linear-gradient(168deg, #FFFDF6 0%, #FFF7DF 34%, rgba(251, 231, 172, .85) 54%, transparent 90%); }
   .hb-text { width: auto; right: 20px; top: 5cqh; }
+  .hb-hi { font-size: min(.78rem, 3.4cqw); letter-spacing: .05em; } /* nama + gelar muat satu baris sampai layar 320px */
   .hb-title { margin-top: 1.4cqh; font-size: clamp(1.75rem, 8.4cqw, 3.2rem); }
   .hb-stats { margin-top: 2.2cqh; gap: 24px; } .hb-stats dd { font-size: 1.6rem; } .hb-stats dt { font-size: .7rem; }
   .hb-tower { width: 62cqw; height: 58cqh; }

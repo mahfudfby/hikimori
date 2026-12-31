@@ -62,3 +62,30 @@ it('index.html: foto hero dimuat awal dan layar intro dilepas dari halaman', asy
   expect(indexHtml).toContain('removeChild(el); }, reduce');
   expect(indexHtml).toContain("classList.add('out')");
 });
+
+it('intro: nama & jabatan tampil setelah video selesai, atau langsung bila video ditolak browser', async () => {
+  vi.useFakeTimers();
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play'), pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  const markup = indexHtml.match(/<div id="intro"[\s\S]*?<script>([\s\S]*?)<\/script>/)!;
+  const start = () => { document.body.innerHTML = markup[0].split('<script>')[0]; new Function(markup[1])(); return document.getElementById('intro')!; };
+
+  play.mockResolvedValue();
+  let intro = start();
+  await vi.advanceTimersByTimeAsync(1000);
+  window.__hkIntroDone!();
+  expect(intro.className).toBe('');
+  intro.querySelector('video')!.dispatchEvent(new Event('ended'));
+  expect(intro.className).toBe('named');
+  expect(intro.textContent).toContain('Human Resources & Administration');
+  await vi.advanceTimersByTimeAsync(2800);
+  expect(intro.className).toBe('named out');
+  await vi.advanceTimersByTimeAsync(1700);
+  expect(document.getElementById('intro')).toBeNull();
+
+  play.mockRejectedValue(new Error('NotAllowedError'));
+  intro = start();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(intro.className).toBe('named');
+
+  play.mockRestore(); pause.mockRestore(); vi.useRealTimers();
+});
