@@ -90,19 +90,21 @@ it('intro: nama & jabatan tampil setelah animasi selesai; video ditolak browser 
   vi.stubGlobal('Image', class { naturalWidth = 1; naturalHeight = 1; onload?: () => void; set src(_: string) { if (decode) setTimeout(() => this.onload!(), 1); } });
   URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
   const riff = [82, 73, 70, 70, 4, 0, 0, 0, 87, 69, 66, 80];
-  const get = vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => new Uint8Array([...riff, ...riff]).buffer });
+  // potongan jaringan sengaja tidak sejajar dengan batas gambar
+  const bytes = new Uint8Array([...riff, ...riff]), parts = [bytes.slice(0, 5), bytes.slice(5, 17), bytes.slice(17)];
+  const get = vi.fn().mockResolvedValue({ ok: true, body: { getReader: () => ({ read: async () => { const value = parts.shift(); return { done: !value, value }; }, cancel: async () => {} }) } });
   vi.stubGlobal('fetch', get);
   play.mockRejectedValue(new Error('NotAllowedError'));
   intro = start();
   await vi.advanceTimersByTimeAsync(40);
-  expect(get.mock.calls[0][0]).toMatch(/^\/intro\/(portrait|landscape)\.bin$/);
+  expect(get.mock.calls[0][0]).toMatch(/^\/intro\/(portrait|landscape)\.bin\?v=2$/);
   expect(intro.className).toBe('');
   await vi.advanceTimersByTimeAsync(200);
   expect(pen.drawImage).toHaveBeenCalledTimes(2);
   expect(intro.className).toBe('named');
 
   // layar putih macet: gambar tidak pernah selesai dimuat, unduhan menggantung, atau unduhan gagal → web tetap terbuka
-  for (const stuck of [() => { decode = false; }, () => get.mockReturnValue(new Promise(() => {})), () => get.mockRejectedValue(new Error('offline'))]) {
+  for (const stuck of [() => { decode = false; parts.push(bytes); }, () => get.mockReturnValue(new Promise(() => {})), () => get.mockRejectedValue(new Error('offline'))]) {
     stuck();
     start();
     window.__hkIntroDone!();

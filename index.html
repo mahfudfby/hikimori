@@ -161,34 +161,47 @@
           if (backup || named || done) return; backup = true; clearInterval(watch); el.classList.add('wait');
           video.onended = video.onerror = null; video.removeAttribute('src'); video.load(); // hentikan unduhan video
           var late = setTimeout(name, 10000); // gambar pertama belum tampil dalam 10 dtk: lanjut ke nama
-          fetch(src + '.bin').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (buf) {
-            // berkas .bin = WebP disambung berurutan; panjang tiap gambar tertulis di kepala RIFF-nya
-            var view = new DataView(buf), list = [], at = 0, size;
-            while (at < buf.byteLength) { size = 8 + view.getUint32(at + 4, true); list.push(new Blob([new Uint8Array(buf, at, size)], { type: 'image/webp' })); at += size; }
-            var cv = document.createElement('canvas'), pen = cv.getContext('2d'), time = 0, prev = 0, cur = -1, busy = false;
-            el.insertBefore(cv, video);
-            function draw(i) {
-              var img = new Image(), url = URL.createObjectURL(list[i]); busy = true; cur = i;
-              img.onload = function () {
-                if (!prev) { cv.width = img.naturalWidth; cv.height = img.naturalHeight; clearTimeout(late); el.classList.remove('wait'); prev = performance.now(); requestAnimationFrame(step); }
-                pen.drawImage(img, 0, 0); URL.revokeObjectURL(url); busy = false;
-              };
-              img.onerror = name; img.src = url;
-            }
-            function step(now) {
-              if (named || done) return;
-              time += Math.max(0, Math.min(100, now - prev)); prev = now; // tab tersembunyi: animasi menunggu, tidak melompat
-              var i = Math.floor(time / 50); if (i >= list.length) return name();
-              if (i !== cur && !busy) draw(i);
-              requestAnimationFrame(step);
-            }
-            draw(0);
-          }).catch(name);
+          var cv = document.createElement('canvas'), pen = cv.getContext('2d'), list = [], full = false, time = 0, prev = 0, cur = -1, busy = false, held = 0;
+          el.insertBefore(cv, video);
+          function draw(i) {
+            var img = new Image(), url = URL.createObjectURL(list[i]); busy = true; cur = i;
+            img.onload = function () {
+              if (!prev) { cv.width = img.naturalWidth; cv.height = img.naturalHeight; clearTimeout(late); el.classList.remove('wait'); prev = performance.now(); requestAnimationFrame(step); }
+              pen.drawImage(img, 0, 0); URL.revokeObjectURL(url); busy = false;
+            };
+            img.onerror = name; img.src = url;
+          }
+          function step(now) {
+            if (named || done) return;
+            var dt = Math.max(0, Math.min(100, now - prev)), i = Math.floor((time + dt) / 50); prev = now; // tab tersembunyi: animasi menunggu, tidak melompat
+            if (i < list.length) { time += dt; held = 0; if (i !== cur && !busy) draw(i); }
+            else if (full || (held += dt) > 8000) return name(); // selain itu unduhan tertinggal: gambar terakhir ditahan
+            requestAnimationFrame(step);
+          }
+          // berkas .bin = WebP disambung berurutan; panjang tiap gambar tertulis di kepala RIFF-nya. Dipotong sambil diunduh, diputar sejak 30 gambar pertama
+          fetch(src + '.bin?v=2').then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            var reader = r.body.getReader(), rest = new Uint8Array(0);
+            return (function read() {
+              return reader.read().then(function (part) {
+                if (named || done) return reader.cancel();
+                if (part.done) full = true;
+                else {
+                  var all = new Uint8Array(rest.length + part.value.length), at = 0, size; all.set(rest); all.set(part.value, rest.length);
+                  while (all.length - at >= 8 && (size = 8 + new DataView(all.buffer).getUint32(at + 4, true)) <= all.length - at) { list.push(new Blob([all.subarray(at, at + size)], { type: 'image/webp' })); at += size; }
+                  rest = all.slice(at);
+                }
+                if (cur < 0 && list.length && (full || list.length >= 30)) draw(0);
+                if (!full) return read();
+                if (!list.length) name();
+              });
+            })();
+          }).catch(function () { full = true; if (cur < 0) name(); }); // putus di tengah: habiskan gambar yang sudah ada
         }
         function play() { var p = video.play(); if (p) p.catch(playFrames); }
         video.onended = name; video.onerror = playFrames;
         video.muted = true; // iOS memeriksa properti ini, bukan hanya atributnya
-        video.src = src + '.mp4';
+        video.src = src + '.mp4?v=2'; // naikkan v bila berkas public/intro diganti (cache 7 hari)
         // Jaringan lambat: penanda memuat setelah 1 dtk, lanjut ke nama setelah 8 dtk tanpa kemajuan. Tab tersembunyi tidak dihitung.
         var last = -1, still = 0;
         watch = setInterval(function () {
