@@ -63,7 +63,7 @@ it('index.html: foto hero dimuat awal dan layar intro dilepas dari halaman', asy
   expect(indexHtml).toContain("classList.add('out')");
 });
 
-it('intro: nama & jabatan tampil setelah animasi selesai; video ditolak browser diganti AVIF bergerak', async () => {
+it('intro: nama & jabatan tampil setelah animasi selesai; video ditolak browser diganti gambar di canvas; tidak pernah macet di layar putih', async () => {
   vi.useFakeTimers();
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play'), pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
   const markup = indexHtml.match(/<div id="intro"[\s\S]*?<script>([\s\S]*?)<\/script>/)!;
@@ -82,26 +82,33 @@ it('intro: nama & jabatan tampil setelah animasi selesai; video ditolak browser 
   await vi.advanceTimersByTimeAsync(1700);
   expect(document.getElementById('intro')).toBeNull();
 
-  // ditolak: AVIF diputar penuh 18 dtk dulu, bukan langsung ke nama
+  // ditolak: 2 gambar WebP disambung, digambar bergiliran sampai habis (50 md per gambar)
   const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
-  const get = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob() });
-  vi.stubGlobal('fetch', get); URL.createObjectURL = () => 'blob:x';
+  const pen = { drawImage: vi.fn() };
+  const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as never);
+  let decode = true;
+  vi.stubGlobal('Image', class { naturalWidth = 1; naturalHeight = 1; onload?: () => void; set src(_: string) { if (decode) setTimeout(() => this.onload!(), 1); } });
+  URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
+  const riff = [82, 73, 70, 70, 4, 0, 0, 0, 87, 69, 66, 80];
+  const get = vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => new Uint8Array([...riff, ...riff]).buffer });
+  vi.stubGlobal('fetch', get);
   play.mockRejectedValue(new Error('NotAllowedError'));
   intro = start();
-  await vi.advanceTimersByTimeAsync(0);
-  expect(get.mock.calls[0][0]).toMatch(/^\/intro\/(portrait|landscape)\.avif$/);
-  intro.querySelector('img')!.dispatchEvent(new Event('load'));
-  await vi.advanceTimersByTimeAsync(17900);
+  await vi.advanceTimersByTimeAsync(40);
+  expect(get.mock.calls[0][0]).toMatch(/^\/intro\/(portrait|landscape)\.bin$/);
   expect(intro.className).toBe('');
-  await vi.advanceTimersByTimeAsync(100);
+  await vi.advanceTimersByTimeAsync(200);
+  expect(pen.drawImage).toHaveBeenCalledTimes(2);
   expect(intro.className).toBe('named');
 
-  // AVIF pun gagal diunduh: tetap lanjut ke nama
-  get.mockRejectedValue(new Error('offline'));
-  intro = start();
-  await vi.advanceTimersByTimeAsync(0);
-  expect(intro.className).toBe('named');
-  load.mockRestore(); vi.unstubAllGlobals();
-
+  // layar putih macet: gambar tidak pernah selesai dimuat, unduhan menggantung, atau unduhan gagal → web tetap terbuka
+  for (const stuck of [() => { decode = false; }, () => get.mockReturnValue(new Promise(() => {})), () => get.mockRejectedValue(new Error('offline'))]) {
+    stuck();
+    start();
+    window.__hkIntroDone!();
+    await vi.advanceTimersByTimeAsync(10000 + 2800 + 1700 + 100);
+    expect(document.getElementById('intro')).toBeNull();
+  }
+  load.mockRestore(); canvas.mockRestore(); vi.unstubAllGlobals();
   play.mockRestore(); pause.mockRestore(); vi.useRealTimers();
 });
