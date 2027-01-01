@@ -8,6 +8,7 @@ import { ThemeProvider } from '../contexts/ThemeContext';
 import { ContentProvider } from '../content/ContentContext';
 import AmbientParallax from '../components/AmbientParallax';
 import indexHtml from '../../index.html?raw';
+import introJs from '../../public/intro/intro.js?raw';
 import Home from './Home';
 import PortfolioArticle from './PortfolioArticle';
 
@@ -79,7 +80,7 @@ it('intro: nama & jabatan tampil setelah animasi kode selesai; tidak pernah mace
   expect(intro.className).toBe('wait');
   script!.onload!(new Event('load'));
   window.__hkIntroDone!();
-  await vi.advanceTimersByTimeAsync(18000);
+  await vi.advanceTimersByTimeAsync(6000);
   expect(intro.className).toBe('');
   finish();
   expect(intro.className).toBe('named');
@@ -99,4 +100,14 @@ it('intro: nama & jabatan tampil setelah animasi kode selesai; tidak pernah mace
     expect(document.getElementById('intro')).toBeNull();
   }
   delete win.hkIntro; add.mockRestore(); vi.useRealTimers();
+});
+
+it('intro.js: tayang 6 detik, dan menolak bila WebGL2 tidak ada agar halaman langsung ke nama', () => {
+  const [, dur, speed] = introJs.match(/var DUR = (\d+), SPEED = (\d+);/)!;
+  expect(+dur / +speed).toBe(6);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  new Function(introJs)();
+  const win = window as unknown as { hkIntro?: (host: HTMLElement) => unknown };
+  expect(() => win.hkIntro!(document.createElement('div'))).toThrow();
+  delete win.hkIntro; vi.restoreAllMocks();
 });
