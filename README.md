@@ -21,7 +21,7 @@ URL lama `/about`, `/services` otomatis diarahkan ke halaman baru. Setiap kartu 
 
 ## Intro
 
-±21 detik di setiap reload, seluruhnya digambar kode (`public/intro/intro.js`, WebGL2 tanpa library dan tanpa video): tinta putih pecah → dua goresan cahaya menyusun garis logo HK → logo 3D, panah K menghantam kotak → HIKIMORI dan slogan → logo tergerus jadi partikel → layar putih → nama & jabatan → layar emas melebur ke hero. Klik di mana saja untuk melewati; tidak tampil di `/admin`; tetap penuh di mode kurangi gerak. Bila WebGL2 tidak ada atau skrip gagal dimuat, langsung ke nama & jabatan. Setelah mengubah `intro.js`, naikkan `?v=` di `index.html`.
+±9 detik di setiap reload, seluruhnya digambar kode (`public/intro/intro.js`, WebGL2 tanpa library dan tanpa video): tinta putih pecah → dua goresan cahaya menyusun garis logo HK → logo 3D, panah K menghantam kotak → HIKIMORI dan slogan → logo tergerus jadi partikel → layar putih → nama & jabatan → layar emas melebur ke hero. Klik di mana saja untuk melewati; tidak tampil di `/admin`; tetap penuh di mode kurangi gerak. Bila WebGL2 tidak ada atau skrip gagal dimuat, langsung ke nama & jabatan. Setelah mengubah `intro.js`, naikkan `?v=` di `index.html`.
 
 ## Dashboard
 

@@ -40,7 +40,7 @@
     <!-- Font Inter (47 KB) hanya untuk desktop. HP memakai font sistem (Roboto / San Francisco) → lebih cepat & tanpa teks loncat -->
     <script>if(!document.documentElement.classList.contains('lite')){var l=document.createElement('link');l.rel='preconnect';l.href='https://fonts.gstatic.com';l.crossOrigin='';document.head.appendChild(l);l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap';document.head.appendChild(l);}</script>
 
-    <!-- ═══ Intro (±21 dtk, tiap reload): animasi logo HIKIMORI digambar langsung oleh kode (public/intro/intro.js, WebGL, tanpa video) → layar putih
+    <!-- ═══ Intro (±9 dtk, tiap reload): animasi logo HIKIMORI digambar langsung oleh kode (public/intro/intro.js, WebGL, tanpa video) → layar putih
          di akhir animasi → nama & jabatan → web. Tampil penuh juga di mode kurangi gerak (permintaan pemilik). Klik = lewati. ═══ -->
     <style>
       /* #FDFDFD = warna awal dan akhir animasi, jadi sambungannya tidak terlihat */
@@ -159,7 +159,7 @@
           if (named || done) return; clearTimeout(slow); clearTimeout(late); el.classList.remove('wait');
           try { anim = window.hkIntro(el); anim.start(name); } catch (e) { name(); }
         };
-        js.onerror = name; js.src = '/intro/intro.js?v=1'; // naikkan v bila isi intro.js diganti (cache 7 hari)
+        js.onerror = name; js.src = '/intro/intro.js?v=2'; // naikkan v bila isi intro.js diganti (cache 7 hari)
         document.head.appendChild(js);
       })();
     </script>
